@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Join Now — PassEvents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #07070B;
+  --surface: #0F1216;
+  --surface-2: #13171D;
+  --accent: #8A2BFF;
+  --accent-2: #6F1BFF;
+  --accent-glow: rgba(138,43,255,0.18);
+  --accent-glow-strong: rgba(138,43,255,0.35);
+  --teal: #50E3C2;
+  --teal-glow: rgba(80,227,194,0.18);
+  --text: #E6E6E6;
+  --muted: #A6A6B0;
+  --border: rgba(138,43,255,0.15);
+  --border-input: rgba(138,43,255,0.25);
+  --nav-h: 72px;
+  --pad: 24px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --fast: 150ms ease;
+  --font-head: 'Orbitron', sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --error: #FF5C5C;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.6; overflow-x: hidden; min-height: 100vh; }
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; border: none; background: none; font: inherit; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 99px; }
+:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-glow-strong); border-radius: 4px; }
+
+/* ── NAV ─────────────────────────────────────────────────── */
+.top-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--nav-h);
+  background: rgba(15,18,22,0.65);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner { max-width: 1200px; margin: 0 auto; height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--pad); }
+.logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-head); font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
+.logo-mark { width: 36px; height: 36px; background: linear-gradient(135deg, #50E3C2, #1E3A5F); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-size: 11px; font-weight: 900; color: #fff; }
+.logo-text { display: flex; flex-direction: column; line-height: 1; }
+.logo-text span:first-child { font-size: 13px; color: #50E3C2; letter-spacing: 0.15em; }
+.logo-text span:last-child { font-size: 9px; color: var(--muted); letter-spacing: 0.2em; font-weight: 400; }
+.back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; color: var(--muted); background: rgba(138,43,255,0.06); transition: all var(--fast); }
+.back-btn:hover { border-color: rgba(138,43,255,0.4); color: var(--text); }
+
+/* ── PAGE ────────────────────────────────────────────────── */
+.page { max-width: 860px; margin: 0 auto; padding: calc(var(--nav-h) + 56px) var(--pad) 100px; }
+
+/* ── EVENT SUMMARY BAR ───────────────────────────────────── */
+.event-bar {
+  display: flex; align-items: center; gap: 16px;
+  padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: var(--radius-md);
+  margin-bottom: 36px;
+}
+.event-bar-icon { width: 54px; height: 54px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 26px; flex-shrink: 0; }
+.event-bar-info { flex: 1; min-width: 0; }
+.event-bar-title { font-family: var(--font-head); font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.event-bar-meta { display: flex; flex-wrap: wrap; gap: 14px; }
+.event-bar-tag { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); }
+.event-bar-tag svg { width: 13px; height: 13px; opacity: 0.6; }
+.event-bar-cat { display: inline-flex; padding: 3px 10px; border-radius: 99px; border: 1px solid rgba(138,43,255,0.3); background: rgba(138,43,255,0.08); font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* ── HEADING ─────────────────────────────────────────────── */
+.join-heading { margin-bottom: 28px; }
+.join-eyebrow { font-family: var(--font-head); font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--teal); margin-bottom: 10px; }
+.join-title { font-family: var(--font-head); font-size: clamp(24px, 4vw, 36px); font-weight: 700; line-height: 1.1; color: var(--text); margin-bottom: 10px; }
+.join-sub { font-size: 15px; color: var(--muted); max-width: 520px; line-height: 1.65; }
+
+/* ── FORM CARD ───────────────────────────────────────────── */
+.form-card { background: var(--surface); border: 1px solid rgba(255,255,255,0.05); border-radius: var(--radius-md); padding: 32px; }
+.form-section-title { font-family: var(--font-head); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 22px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 540px) { .form-row { grid-template-columns: 1fr; } }
+.form-group { display: flex; flex-direction: column; gap: 7px; margin-bottom: 20px; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; display: flex; align-items: center; gap: 4px; }
+.required { color: var(--teal); }
+.form-input {
+  background: var(--surface-2);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-sm);
+  padding: 13px 15px;
+  font-family: var(--font-body); font-size: 14px; color: var(--text);
+  transition: border-color var(--fast), box-shadow var(--fast);
+  width: 100%;
+}
+.form-input:focus { outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(80,227,194,0.15); }
+.form-input::placeholder { color: rgba(166,166,176,0.45); }
+.form-input.error { border-color: var(--error); }
+textarea.form-input { resize: vertical; min-height: 110px; }
+.field-error { font-size: 11px; color: var(--error); display: none; }
+.field-error.show { display: block; }
+
+/* Source checkboxes */
+.how-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.how-chip { display: flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); font-size: 13px; color: var(--muted); cursor: pointer; transition: all var(--fast); -webkit-user-select: none; user-select: none; }
+.how-chip input { display: none; }
+.how-chip.checked { border-color: rgba(80,227,194,0.5); background: rgba(80,227,194,0.08); color: var(--teal); }
+.section-title-gap { margin-top: 8px; }
+.label-optional { color: var(--muted); font-weight: 400; }
+
+/* ── FORM ACTIONS ────────────────────────────────────────── */
+.form-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 15px 32px;
+  background: linear-gradient(90deg, var(--teal), #1FB89A);
+  border-radius: 12px;
+  font-size: 15px; font-weight: 700; color: #07070B; letter-spacing: 0.02em;
+  box-shadow: 0 8px 32px var(--teal-glow);
+  transition: transform 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 48px rgba(80,227,194,0.28); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.form-note { font-size: 12px; color: var(--muted); }
+
+/* ── SUCCESS SCREEN ──────────────────────────────────────── */
+.success-screen { display: none; }
+.success-screen.show { display: block; }
+
+.success-card {
+  background: var(--surface);
+  border: 1px solid rgba(80,227,194,0.2);
+  border-radius: 20px;
+  padding: 56px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.success-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, rgba(80,227,194,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.success-emoji { font-size: 64px; margin-bottom: 20px; display: block; }
+.success-title { font-family: var(--font-head); font-size: 26px; font-weight: 700; color: var(--teal); margin-bottom: 12px; }
+.success-sub { font-size: 15px; color: var(--muted); max-width: 440px; margin: 0 auto 28px; line-height: 1.65; }
+.attendee-name { font-weight: 600; color: var(--text); }
+
+.next-steps { display: flex; flex-direction: column; gap: 12px; max-width: 420px; margin: 0 auto 36px; text-align: left; }
+.next-step { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; background: var(--surface-2); border-radius: var(--radius-sm); border: 1px solid var(--border); }
+.next-step-num { width: 22px; height: 22px; border-radius: 50%; background: rgba(80,227,194,0.15); border: 1px solid rgba(80,227,194,0.3); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--teal); flex-shrink: 0; margin-top: 1px; }
+.next-step-text { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.next-step-text strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+.cta-row { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.btn-ticket {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 15px 28px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-radius: 12px;
+  font-size: 15px; font-weight: 600; color: #fff;
+  box-shadow: 0 8px 32px var(--accent-glow);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.btn-ticket:hover { transform: translateY(-2px); box-shadow: 0 12px 48px var(--accent-glow-strong); }
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 15px 22px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 14px; font-weight: 500; color: var(--muted);
+  transition: border-color var(--fast), color var(--fast);
+}
+.btn-ghost:hover { border-color: rgba(138,43,255,0.35); color: var(--text); }
+
+/* ── CARD BACKGROUNDS ────────────────────────────────────── */
+.card-img-1 { background: linear-gradient(135deg, #1a0533, #0d1a2e); }
+.card-img-2 { background: linear-gradient(135deg, #0d2b1a, #1a2b0a); }
+.card-img-3 { background: linear-gradient(135deg, #2a0a2e, #1a0d2a); }
+.card-img-4 { background: linear-gradient(135deg, #1a1000, #2b1a00); }
+
+.not-found { text-align: center; padding: 80px 20px; }
+.not-found h2 { font-family: var(--font-head); font-size: 24px; margin-bottom: 12px; }
+.not-found p { color: var(--muted); margin-bottom: 24px; }
+
+.spinner { width: 18px; height: 18px; border: 2px solid rgba(7,7,11,0.3); border-top-color: #07070B; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header class="top-nav" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a class="logo" href="passevents_homepage.html" aria-label="PassEvents home">
+      <div class="logo-mark">PE</div>
+      <div class="logo-text">
+        <span>PASS</span>
+        <span>EVENTS</span>
+      </div>
+    </a>
+    <a href="passevents_homepage.html#events" class="back-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Back to Events
+    </a>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- Not found -->
+  <div id="not-found" class="not-found" hidden>
+    <h2>Event Not Found</h2>
+    <p>This event may have been removed or the link is incorrect.</p>
+    <a href="passevents_homepage.html#events" class="back-btn">← Back to Events</a>
+  </div>
+
+  <!-- Main content -->
+  <div id="join-root" hidden>
+
+    <!-- Event summary bar -->
+    <div class="event-bar" id="event-bar">
+      <div class="event-bar-icon" id="bar-icon"></div>
+      <div class="event-bar-info">
+        <div class="event-bar-title" id="bar-title"></div>
+        <div class="event-bar-meta" id="bar-meta"></div>
+      </div>
+      <div class="event-bar-cat" id="bar-cat"></div>
+    </div>
+
+    <!-- Form section -->
+    <div id="form-section">
+      <div class="join-heading">
+        <div class="join-eyebrow">Join Now</div>
+        <h1 class="join-title">Register your interest</h1>
+        <p class="join-sub">Fill in your details below to secure your spot. You'll get a confirmation email and the option to grab your ticket.</p>
+      </div>
+
+      <div class="form-card">
+        <div class="form-section-title">Your Details</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="first-name">First Name <span class="required">*</span></label>
+            <input id="first-name" class="form-input" type="text" placeholder="e.g. Ade" autocomplete="given-name" />
+            <span class="field-error" id="err-fname">Please enter your first name</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="last-name">Last Name <span class="required">*</span></label>
+            <input id="last-name" class="form-input" type="text" placeholder="e.g. Balogun" autocomplete="family-name" />
+            <span class="field-error" id="err-lname">Please enter your last name</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address <span class="required">*</span></label>
+          <input id="email" class="form-input" type="email" placeholder="you@example.com" autocomplete="email" />
+          <span class="field-error" id="err-email">Please enter a valid email address</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="phone">Phone Number <span class="required">*</span></label>
+          <input id="phone" class="form-input" type="tel" placeholder="+234 801 234 5678" autocomplete="tel" />
+          <span class="field-error" id="err-phone">Please enter your phone number</span>
+        </div>
+
+        <div class="form-section-title section-title-gap">A Bit More</div>
+
+        <div class="form-group">
+          <label class="form-label" for="reason">Why do you want to attend? <span class="label-optional">(optional)</span></label>
+          <textarea id="reason" class="form-input" placeholder="Tell us what excites you about this event…"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">How did you hear about us? <span class="label-optional">(optional)</span></label>
+          <div class="how-row" id="how-row">
+            <label class="how-chip" id="chip-instagram">
+              <input type="checkbox" value="Instagram" /> Instagram
+            </label>
+            <label class="how-chip" id="chip-twitter">
+              <input type="checkbox" value="Twitter/X" /> Twitter/X
+            </label>
+            <label class="how-chip" id="chip-friend">
+              <input type="checkbox" value="Friend" /> Friend
+            </label>
+            <label class="how-chip" id="chip-whatsapp">
+              <input type="checkbox" value="WhatsApp" /> WhatsApp
+            </label>
+            <label class="how-chip" id="chip-other">
+              <input type="checkbox" value="Other" /> Other
+            </label>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-primary" id="submit-btn" type="button">
+            Register My Interest
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+          <span class="form-note">🔒 We never share your info</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success screen -->
+    <div class="success-screen" id="success-screen">
+      <div class="success-card">
+        <span class="success-emoji">🎉</span>
+        <div class="success-title">You're on the list!</div>
+        <p class="success-sub">
+          Hey <span class="attendee-name" id="attendee-name"></span>, you've successfully registered your interest for <strong id="success-ev-name"></strong>. Check your inbox for a confirmation.
+        </p>
+
+        <div class="next-steps">
+          <div class="next-step">
+            <div class="next-step-num">1</div>
+            <div class="next-step-text">
+              <strong>Check your email</strong>
+              A confirmation has been sent to <span id="confirm-email"></span>
+            </div>
+          </div>
+          <div class="next-step">
+            <div class="next-step-num">2</div>
+            <div class="next-step-text">
+              <strong>We'll keep you posted</strong>
+              You'll receive updates about the event as the date gets closer
+            </div>
+          </div>
+          <div class="next-step">
+            <div class="next-step-num">3</div>
+            <div class="next-step-text">
+              <strong>Share with friends</strong>
+              The more the merrier — spread the word!
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <a href="passevents_homepage.html#events" class="btn-ghost">Browse More Events</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ── Supabase config ──────────────────────────────────────
+// Replace these two values with your own from:
+// Supabase Dashboard → Project Settings → API
+const SUPABASE_URL  = 'https://gowuoivgnwbriqskcprk.supabase.co';
+const SUPABASE_KEY  = 'sb_publishable_ITDCyTIaCdzLU1AcnmRdAQ_HZiEzGWe';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ── Events list ──────────────────────────────────────────
+const EVENTS = [
+  { id: 1, title: 'Ibadan Afterhours', category: 'Electronic', date: 'Sat, Apr 10', time: '23:00', venue: 'The Dome', city: 'Ibadan', imgClass: 'card-img-1', icon: '🎛️' },
+  { id: 2, title: 'Lagelu Live Fest', category: 'Festival', date: 'Sat, May 2', time: '15:00', venue: 'Lagelu Park', city: 'Ibadan', imgClass: 'card-img-2', icon: '🎪' },
+  { id: 3, title: 'Rooftop Neon Nights', category: 'House', date: 'Mon, Apr 21', time: '20:00', venue: 'Skyline Rooftop', city: 'Ibadan', imgClass: 'card-img-3', icon: '✨' },
+  { id: 4, title: 'AfroWave Showcase', category: 'Afro', date: 'Thu, Apr 30', time: '19:00', venue: 'The Underground', city: 'Ibadan', imgClass: 'card-img-4', icon: '🌊' },
+  { id: 5, title: 'Bass Cathedral', category: 'Electronic', date: 'Fri, May 8', time: '22:00', venue: 'Club Onyx', city: 'Ibadan', imgClass: 'card-img-1', icon: '🔊' },
+  { id: 6, title: 'Naija Vibes Night', category: 'Afro', date: 'Sat, May 16', time: '20:00', venue: 'Ventura Hall', city: 'Ibadan', imgClass: 'card-img-4', icon: '🇳🇬' }
+];
+
+const params = new URLSearchParams(window.location.search);
+const id = parseInt(params.get('id'), 10);
+const ev = EVENTS.find(e => e.id === id);
+
+if (!ev) {
+  document.getElementById('not-found').hidden = false;
+} else {
+  document.title = `Join — ${ev.title} — PassEvents`;
+  document.getElementById('join-root').hidden = false;
+
+  // Populate event bar
+  const barIcon = document.getElementById('bar-icon');
+  barIcon.className = 'event-bar-icon ' + ev.imgClass;
+  barIcon.textContent = ev.icon;
+  document.getElementById('bar-title').textContent = ev.title;
+  document.getElementById('bar-cat').textContent = ev.category;
+  document.getElementById('bar-meta').innerHTML = `
+    <div class="event-bar-tag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      ${ev.date}
+    </div>
+    <div class="event-bar-tag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      ${ev.time}
+    </div>
+    <div class="event-bar-tag">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      ${ev.venue}, ${ev.city}
+    </div>`;
+
+  // ── How-heard chips ──────────────────────────────────────
+  document.querySelectorAll('.how-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const cb = chip.querySelector('input');
+      cb.checked = !cb.checked;
+      chip.classList.toggle('checked', cb.checked);
+    });
+  });
+
+  // ── Validation ───────────────────────────────────────────
+  function setErr(inputId, errId, hasError) {
+    document.getElementById(inputId).classList.toggle('error', hasError);
+    document.getElementById(errId).classList.toggle('show', hasError);
+    return hasError;
+  }
+
+  function validate() {
+    const fn = document.getElementById('first-name').value.trim();
+    const ln = document.getElementById('last-name').value.trim();
+    const em = document.getElementById('email').value.trim();
+    const ph = document.getElementById('phone').value.trim();
+    const e1 = setErr('first-name', 'err-fname', !fn);
+    const e2 = setErr('last-name', 'err-lname', !ln);
+    const e3 = setErr('email', 'err-email', !em || !em.includes('@'));
+    const e4 = setErr('phone', 'err-phone', !ph);
+    return !e1 && !e2 && !e3 && !e4;
+  }
+
+  // Live validation on blur
+  ['first-name','last-name','email','phone'].forEach(fid => {
+    document.getElementById(fid).addEventListener('blur', () => {
+      const v = document.getElementById(fid).value.trim();
+      const errMap = { 'first-name':'err-fname','last-name':'err-lname','email':'err-email','phone':'err-phone' };
+      const isErr = fid === 'email' ? !v || !v.includes('@') : !v;
+      const errId = errMap[fid];
+      document.getElementById(fid).classList.toggle('error', isErr);
+      document.getElementById(errId).classList.toggle('show', isErr);
+    });
+  });
+
+  // ── Submit → Supabase ────────────────────────────────────
+  document.getElementById('submit-btn').addEventListener('click', async () => {
+    if (!validate()) return;
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div>';
+
+    const firstName = document.getElementById('first-name').value.trim();
+    const lastName  = document.getElementById('last-name').value.trim();
+    const email     = document.getElementById('email').value.trim();
+    const phone     = document.getElementById('phone').value.trim();
+    const reason    = document.getElementById('reason').value.trim();
+    const heardFrom = [...document.querySelectorAll('.how-chip input:checked')].map(c => c.value);
+
+    const { error } = await supabase
+      .from('registrations')
+      .insert({
+        event_id:    ev.id,
+        event_title: ev.title,
+        first_name:  firstName,
+        last_name:   lastName,
+        email:       email,
+        phone:       phone,
+        reason:      reason || null,
+        heard_from:  heardFrom.length ? heardFrom : null
+      });
+
+    if (error) {
+      btn.disabled = false;
+      btn.innerHTML = 'Register My Interest <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+      const errDiv = document.createElement('p');
+      errDiv.style.cssText = 'color:#FF5C5C;font-size:13px;margin-top:12px;text-align:center;';
+      errDiv.textContent = 'Something went wrong. Please try again.';
+      btn.parentNode.appendChild(errDiv);
+      setTimeout(() => errDiv.remove(), 4000);
+      return;
+    }
+
+    document.getElementById('form-section').style.display = 'none';
+    document.getElementById('event-bar').style.display = 'none';
+    document.getElementById('attendee-name').textContent = firstName;
+    document.getElementById('success-ev-name').textContent = ev.title;
+    document.getElementById('confirm-email').textContent = email;
+    document.getElementById('success-screen').classList.add('show');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+</script>
+</body>
+</html>

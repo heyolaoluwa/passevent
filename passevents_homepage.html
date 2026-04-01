@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PassEvents — Events in Ibadan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ── DESIGN TOKENS ────────────────────────────────────── */
+:root {
+  --bg: #07070B;
+  --surface: #0F1216;
+  --surface-2: #13171D;
+  --accent: #8A2BFF;
+  --accent-2: #6F1BFF;
+  --accent-glow: rgba(138,43,255,0.18);
+  --accent-glow-strong: rgba(138,43,255,0.35);
+  --text: #E6E6E6;
+  --muted: #A6A6B0;
+  --border: rgba(138,43,255,0.15);
+  --nav-h: 72px;
+  --pad: 24px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --fast: 150ms ease;
+  --font-head: 'Orbitron', sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+
+/* ── RESET ────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; border: none; background: none; font: inherit; }
+img { display: block; max-width: 100%; }
+
+/* ── SCROLLBAR ────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 99px; }
+
+/* ── FOCUS ────────────────────────────────────────────── */
+:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-glow-strong); border-radius: 4px; }
+
+/* ── TOP NAV ──────────────────────────────────────────── */
+.top-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--nav-h);
+  background: rgba(15,18,22,0.65);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 1px 0 0 var(--accent-glow), 0 0 40px 0 rgba(0,0,0,0.6);
+}
+.nav-inner {
+  max-width: 1440px; margin: 0 auto;
+  height: 100%;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--pad);
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-head); font-size: 15px; font-weight: 700;
+  letter-spacing: 0.1em; color: var(--text);
+  transition: opacity var(--fast);
+}
+.logo:hover { opacity: 0.8; }
+.logo-mark {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, #50E3C2, #1E3A5F);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head); font-size: 11px; font-weight: 900; color: #fff;
+  letter-spacing: 0.05em; flex-shrink: 0;
+}
+.logo-text { display: flex; flex-direction: column; line-height: 1; }
+.logo-text span:first-child { font-size: 13px; color: #50E3C2; letter-spacing: 0.15em; }
+.logo-text span:last-child { font-size: 9px; color: var(--muted); letter-spacing: 0.2em; font-weight: 400; }
+.nav-links { display: flex; gap: 32px; align-items: center; }
+.nav-link {
+  font-size: 14px; font-weight: 500; color: var(--muted); letter-spacing: 0.04em;
+  transition: color var(--fast); position: relative; padding-bottom: 2px;
+}
+.nav-link::after {
+  content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 1px;
+  background: var(--accent); transform: scaleX(0); transform-origin: left;
+  transition: transform 250ms ease;
+}
+.nav-link:hover { color: var(--text); }
+.nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
+.nav-link.active { color: var(--text); }
+.nav-actions { display: flex; align-items: center; gap: 12px; }
+.nav-icon-btn {
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--muted); transition: background var(--fast), color var(--fast);
+}
+.nav-icon-btn:hover { background: rgba(138,43,255,0.1); color: var(--text); }
+.nav-icon-btn svg { width: 18px; height: 18px; }
+.profile-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 500; color: var(--text);
+  background: rgba(138,43,255,0.06);
+  transition: background var(--fast), border-color var(--fast);
+}
+.profile-btn:hover { background: rgba(138,43,255,0.12); border-color: rgba(138,43,255,0.35); }
+.profile-avatar {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+}
+
+/* ── HERO ─────────────────────────────────────────────── */
+.hero {
+  position: relative; overflow: hidden;
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding-top: var(--nav-h);
+}
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse 60% 50% at 70% 40%, rgba(138,43,255,0.08) 0%, transparent 70%),
+              radial-gradient(ellipse 40% 60% at 20% 70%, rgba(111,27,255,0.05) 0%, transparent 60%);
+}
+.parallax-mesh {
+  position: absolute; inset: 0; z-index: 0;
+  animation: meshFloat 18s linear infinite;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(138,43,255,0.04) 0, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(80,227,194,0.03) 0, transparent 35%),
+    radial-gradient(circle at 60% 20%, rgba(138,43,255,0.03) 0, transparent 30%);
+  background-size: 100% 100%;
+}
+@keyframes meshFloat {
+  0% { background-position: 0% 0%, 100% 100%, 50% 0%; }
+  33% { background-position: 2% 3%, 98% 97%, 52% 3%; }
+  66% { background-position: -1% 2%, 101% 98%, 49% 1%; }
+  100% { background-position: 0% 0%, 100% 100%, 50% 0%; }
+}
+.grid-overlay {
+  position: absolute; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(138,43,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(138,43,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 80%);
+  mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 20%, transparent 80%);
+}
+.soundwave-wrap {
+  position: absolute; right: -40px; top: 50%; transform: translateY(-50%);
+  width: 55%; height: 70%; z-index: 1; opacity: 0.5;
+  pointer-events: none;
+}
+.wave-layer {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.wave-layer svg { width: 100%; height: 100%; }
+.wave-1 { animation: waveAnim1 3s ease-in-out infinite; opacity: 0.7; }
+.wave-2 { animation: waveAnim2 3s ease-in-out infinite 0.5s; opacity: 0.5; transform: scale(0.92); }
+.wave-3 { animation: waveAnim3 3s ease-in-out infinite 1s; opacity: 0.35; transform: scale(0.84); }
+@keyframes waveAnim1 {
+  0%, 100% { transform: scaleY(1); opacity: 0.7; }
+  50% { transform: scaleY(1.12); opacity: 1; }
+}
+@keyframes waveAnim2 {
+  0%, 100% { transform: scale(0.92) scaleY(0.88); opacity: 0.5; }
+  50% { transform: scale(0.92) scaleY(1.08); opacity: 0.75; }
+}
+@keyframes waveAnim3 {
+  0%, 100% { transform: scale(0.84) scaleY(0.92); opacity: 0.35; }
+  50% { transform: scale(0.84) scaleY(1.05); opacity: 0.6; }
+}
+.hero-inner {
+  position: relative; z-index: 2;
+  max-width: 1440px; margin: 0 auto; width: 100%;
+  padding: 80px var(--pad) 100px;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 99px;
+  border: 1px solid rgba(138,43,255,0.3);
+  background: rgba(138,43,255,0.08);
+  font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+  color: var(--accent); text-transform: uppercase;
+  margin-bottom: 24px;
+  animation: fadeUp 0.6s ease both;
+}
+.eyebrow-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.7); }
+}
+.hero-title {
+  font-family: var(--font-head);
+  font-size: clamp(38px, 5.5vw, 72px);
+  font-weight: 700; line-height: 1.05;
+  letter-spacing: 0.02em; color: var(--text);
+  max-width: 700px; margin-bottom: 20px;
+  animation: fadeUp 0.6s ease 0.1s both;
+}
+.hero-title em {
+  font-style: normal;
+  background: linear-gradient(135deg, #C77DFF, var(--accent), #50E3C2);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-sub {
+  font-size: 17px; font-weight: 400; color: var(--muted); max-width: 480px;
+  line-height: 1.65; margin-bottom: 36px;
+  animation: fadeUp 0.6s ease 0.2s both;
+}
+.hero-cta-row {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  animation: fadeUp 0.6s ease 0.3s both;
+}
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 15px 28px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-radius: 12px;
+  font-size: 15px; font-weight: 600; color: #fff; letter-spacing: 0.02em;
+  box-shadow: 0 8px 40px var(--accent-glow), 0 2px 8px rgba(0,0,0,0.4);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.btn-primary:hover {
+  transform: scale(1.04) translateY(-1px);
+  box-shadow: 0 12px 60px var(--accent-glow-strong), 0 4px 12px rgba(0,0,0,0.4);
+}
+.btn-ghost {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 15px 24px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 15px; font-weight: 500; color: var(--muted);
+  transition: border-color var(--fast), color var(--fast);
+}
+.btn-ghost:hover { border-color: rgba(138,43,255,0.35); color: var(--text); }
+.hero-stats {
+  display: flex; gap: 40px; margin-top: 56px;
+  animation: fadeUp 0.6s ease 0.4s both;
+}
+.stat { display: flex; flex-direction: column; gap: 2px; }
+.stat-num {
+  font-family: var(--font-head); font-size: 28px; font-weight: 700; color: var(--text);
+}
+.stat-num span { color: var(--accent); }
+.stat-label { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── FILTERS ──────────────────────────────────────────── */
+.filters-section {
+  position: sticky; top: var(--nav-h); z-index: 50;
+  background: rgba(7,7,11,0.9);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 14px var(--pad);
+}
+.filters-inner {
+  max-width: 1440px; margin: 0 auto;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13px; font-weight: 500; color: var(--muted);
+  cursor: pointer; white-space: nowrap;
+  transition: all var(--fast);
+}
+.chip:hover, .chip.active {
+  border-color: rgba(138,43,255,0.4); color: var(--text);
+  background: rgba(138,43,255,0.08);
+}
+.chip.active { color: var(--accent); }
+.chip svg { width: 12px; height: 12px; }
+.chip-caret { font-size: 9px; opacity: 0.6; }
+.filters-spacer { flex: 1; }
+.sort-select {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13px; font-weight: 500; color: var(--muted);
+  cursor: pointer;
+  transition: all var(--fast);
+}
+.sort-select:hover { border-color: rgba(138,43,255,0.3); color: var(--text); }
+.sort-label { color: var(--muted); font-size: 12px; }
+.sort-value { color: var(--text); }
+
+/* ── EVENTS LIST ──────────────────────────────────────── */
+.events-section { padding: 40px var(--pad) 80px; }
+.events-inner { max-width: 1440px; margin: 0 auto; }
+.section-header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 28px;
+}
+.section-title {
+  font-family: var(--font-head); font-size: 13px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted);
+}
+.section-count {
+  font-size: 12px; color: var(--muted);
+  background: var(--surface); padding: 4px 10px;
+  border-radius: 99px; border: 1px solid var(--border);
+}
+
+/* ── LAYOUT: List left + Map right ────────────────────── */
+.events-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 1100px) { .events-layout { grid-template-columns: 1fr; } .map-panel { display: none; } }
+
+/* ── EVENT CARD ───────────────────────────────────────── */
+.events-list { display: flex; flex-direction: column; gap: 16px; }
+.event-card {
+  display: flex; gap: 20px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+  text-decoration: none; color: inherit;
+  position: relative; overflow: hidden;
+}
+.event-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(138,43,255,0.3), transparent);
+  opacity: 0; transition: opacity 200ms ease;
+}
+.event-card:hover { transform: translateY(-4px); box-shadow: 0 8px 32px rgba(138,43,255,0.1), 0 2px 8px rgba(0,0,0,0.3); border-color: rgba(138,43,255,0.2); }
+.event-card:hover::before { opacity: 1; }
+.event-img-wrap {
+  width: 180px; min-width: 180px; height: 130px;
+  border-radius: var(--radius-sm); overflow: hidden;
+  background: var(--surface-2);
+  position: relative; flex-shrink: 0;
+}
+.event-img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform 300ms ease;
+}
+.event-card:hover .event-img { transform: scale(1.05); }
+.event-img-placeholder {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px;
+}
+.event-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.event-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.date-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 99px;
+  background: rgba(138,43,255,0.1);
+  border: 1px solid rgba(138,43,255,0.2);
+  font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: 0.04em;
+  white-space: nowrap; flex-shrink: 0;
+}
+.category-tag {
+  display: inline-flex; align-items: center;
+  padding: 4px 9px; border-radius: 4px;
+  border: 1px solid rgba(138,43,255,0.25);
+  font-size: 11px; font-weight: 500; color: var(--muted);
+  letter-spacing: 0.04em; white-space: nowrap;
+}
+.event-title {
+  font-family: var(--font-head); font-size: 17px; font-weight: 700;
+  color: var(--text); line-height: 1.25; letter-spacing: 0.01em;
+}
+.event-desc {
+  font-size: 14px; color: var(--muted); line-height: 1.55;
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.event-meta {
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.meta-item {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 13px; color: var(--muted);
+}
+.meta-item svg { width: 13px; height: 13px; opacity: 0.6; }
+.meta-venue { color: var(--text); font-weight: 500; }
+.event-footer {
+  margin-top: auto; display: flex; align-items: center; justify-content: space-between;
+  padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.04);
+}
+.price-wrap { display: flex; flex-direction: column; }
+.price-free { font-size: 14px; font-weight: 700; color: #50E3C2; }
+.price-amount { font-size: 17px; font-weight: 700; color: var(--text); }
+.price-note { font-size: 11px; color: var(--muted); }
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 16px;
+  border: 1px solid rgba(138,43,255,0.3);
+  border-radius: 9px;
+  font-size: 13px; font-weight: 600; color: var(--text);
+  background: rgba(138,43,255,0.06);
+  transition: all var(--fast);
+}
+.btn-outline:hover {
+  background: rgba(138,43,255,0.14); border-color: rgba(138,43,255,0.5);
+  box-shadow: 0 4px 16px var(--accent-glow);
+}
+.btn-outline svg { width: 13px; height: 13px; }
+
+/* ── FEATURED BADGE ───────────────────────────────────── */
+.featured-badge {
+  position: absolute; top: 12px; right: 12px;
+  padding: 3px 8px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  font-size: 10px; font-weight: 700; color: #fff; letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── MAP PANEL ────────────────────────────────────────── */
+.map-panel {
+  position: sticky; top: calc(var(--nav-h) + 64px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  height: 520px;
+  display: flex; flex-direction: column;
+}
+.map-header {
+  padding: 12px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.map-header-title {
+  font-family: var(--font-head); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+  display: flex; align-items: center; gap: 7px;
+}
+.map-live-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: #4ADE80;
+  box-shadow: 0 0 6px #4ADE80; animation: mapPulse 2s infinite;
+}
+@keyframes mapPulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+.map-venue-count { font-size: 11px; color: var(--muted); }
+#leaflet-map { flex: 1; }
+
+/* Leaflet popup dark theme */
+.leaflet-popup-content-wrapper {
+  background: var(--surface) !important;
+  border: 1px solid rgba(138,43,255,0.3) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important;
+  color: var(--text) !important;
+}
+.leaflet-popup-tip { background: var(--surface) !important; }
+.leaflet-popup-content { margin: 12px 16px !important; font-family: 'Inter', sans-serif !important; }
+.map-popup-title { font-weight: 700; font-size: 13px; color: #E6E6E6; margin-bottom: 3px; }
+.map-popup-meta { font-size: 11px; color: #A6A6B0; margin-bottom: 6px; }
+.map-popup-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 700;
+  background: rgba(138,43,255,0.15); border: 1px solid rgba(138,43,255,0.35); color: #8A2BFF;
+}
+.leaflet-control-attribution { display: none !important; }
+.leaflet-control-zoom a {
+  background: #0F1216 !important; color: #E6E6E6 !important;
+  border-color: rgba(138,43,255,0.2) !important;
+}
+.leaflet-control-zoom a:hover { background: rgba(138,43,255,0.15) !important; }
+
+/* ── SEARCH OVERLAY ───────────────────────────────────── */
+.search-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(7,7,11,0.92);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 100px;
+  opacity: 0; pointer-events: none;
+  transition: opacity 200ms ease;
+}
+.search-overlay.open { opacity: 1; pointer-events: auto; }
+.search-modal {
+  width: 100%; max-width: 640px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(138,43,255,0.08);
+  transform: translateY(-10px);
+  transition: transform 200ms ease;
+}
+.search-overlay.open .search-modal { transform: translateY(0); }
+.search-input-wrap {
+  display: flex; align-items: center; gap: 12px;
+  padding: 18px 20px; border-bottom: 1px solid var(--border);
+}
+.search-input-wrap svg { width: 18px; height: 18px; color: var(--muted); flex-shrink: 0; }
+.search-input {
+  flex: 1; background: none; border: none; outline: none;
+  font-family: var(--font-body); font-size: 16px; color: var(--text);
+}
+.search-input::placeholder { color: var(--muted); }
+.search-close {
+  width: 32px; height: 32px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted); font-size: 18px;
+  transition: all var(--fast); background: rgba(255,255,255,0.04);
+}
+.search-close:hover { background: rgba(138,43,255,0.1); color: var(--text); }
+.search-suggestions { padding: 12px; }
+.suggestion-group { margin-bottom: 16px; }
+.suggestion-group-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted);
+  padding: 0 8px; margin-bottom: 6px;
+}
+.suggestion-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 10px; border-radius: var(--radius-sm);
+  cursor: pointer; transition: background var(--fast);
+}
+.suggestion-item:hover { background: rgba(138,43,255,0.08); }
+.suggestion-icon {
+  width: 32px; height: 32px; border-radius: 6px;
+  background: var(--surface-2); display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+}
+.suggestion-text { font-size: 14px; color: var(--text); }
+.suggestion-sub { font-size: 12px; color: var(--muted); }
+.search-kbd {
+  font-size: 11px; color: var(--muted);
+  border: 1px solid var(--border); border-radius: 4px;
+  padding: 2px 6px; margin-left: auto;
+}
+
+/* ── RESPONSIVE ───────────────────────────────────────── */
+@media (max-width: 900px) {
+  :root { --nav-h: 64px; }
+  .logo-text { display: none; }
+  .hero-stats { gap: 24px; }
+  .event-img-wrap { width: 140px; min-width: 140px; height: 110px; }
+  .soundwave-wrap { width: 70%; right: -80px; }
+}
+@media (max-width: 640px) {
+  :root { --nav-h: 56px; --pad: 16px; }
+  .nav-links { display: none; }
+  .hero-inner { padding: 60px var(--pad) 80px; }
+  .hero-title { font-size: 32px; }
+  .hero-sub { font-size: 15px; }
+  .hero-stats { gap: 20px; }
+  .stat-num { font-size: 22px; }
+  .hero-cta-row { flex-direction: column; align-items: flex-start; }
+  .btn-primary, .btn-ghost { width: 100%; justify-content: center; }
+  .soundwave-wrap { display: none; }
+  .event-card { flex-direction: column; gap: 14px; }
+  .event-img-wrap { width: 100%; min-width: unset; height: 180px; }
+  .event-top { flex-wrap: wrap; }
+  .filters-inner { gap: 8px; }
+  .chip { font-size: 12px; padding: 7px 12px; }
+  .sort-select { display: none; }
+  .filters-mobile-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 99px;
+    border: 1px solid var(--border); background: var(--surface);
+    font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer;
+  }
+}
+.filters-mobile-btn { display: none; }
+
+/* ── UTILITY ──────────────────────────────────────────── */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+.dot { width: 3px; height: 3px; border-radius: 50%; background: var(--muted); opacity: 0.5; }
+
+/* ── ATTEND BUTTON ───────────────────────────────────────── */
+.btn-attend {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 14px;
+  border: 1px solid rgba(80,227,194,0.35);
+  border-radius: 9px;
+  font-size: 13px; font-weight: 600; color: #50E3C2;
+  background: rgba(80,227,194,0.06);
+  transition: all var(--fast);
+  white-space: nowrap;
+}
+.btn-attend:hover { background: rgba(80,227,194,0.14); border-color: rgba(80,227,194,0.6); box-shadow: 0 4px 16px rgba(80,227,194,0.12); }
+.btn-attend svg { width: 13px; height: 13px; }
+@media (max-width: 640px) { .btn-attend { width: 100%; justify-content: center; } }
+
+/* ── EVENT CARD IMAGE BACKGROUNDS ───────────────────────── */
+.card-img-1 { background: linear-gradient(135deg, #1a0533, #0d1a2e); }
+.card-img-2 { background: linear-gradient(135deg, #0d2b1a, #1a2b0a); }
+.card-img-3 { background: linear-gradient(135deg, #2a0a2e, #1a0d2a); }
+.card-img-4 { background: linear-gradient(135deg, #1a1000, #2b1a00); }
+
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+<!-- ── NAV ─────────────────────────────────────────────── -->
+<header class="top-nav" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a class="logo" href="passevents_homepage.html" aria-label="PassEvents home">
+      <div class="logo-mark">PE</div>
+      <div class="logo-text">
+        <span>PASS</span>
+        <span>EVENTS</span>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a href="#events" class="nav-link active">Events</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon-btn" id="search-open" aria-label="Open search" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+      </button>
+      <a href="join_us.html" class="profile-btn" id="auth-btn" aria-label="Profile">
+        <div class="profile-avatar" id="auth-avatar">?</div>
+        <span id="auth-label">Login</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ── HERO ────────────────────────────────────────────── -->
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-bg"></div>
+  <div class="parallax-mesh"></div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <!-- Soundwave visual -->
+  <div class="soundwave-wrap" aria-hidden="true">
+    <div class="wave-layer wave-1">
+      <svg viewBox="0 0 500 300" xmlns="http://www.w3.org/2000/svg">
+        <polyline points="0,150 20,90 40,180 60,60 80,200 100,50 120,220 140,80 160,190 180,40 200,210 220,70 240,230 260,50 280,200 300,90 320,220 340,60 360,180 380,100 400,210 420,80 440,190 460,110 480,160 500,150" fill="none" stroke="#8A2BFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="wave-layer wave-2">
+      <svg viewBox="0 0 500 300" xmlns="http://www.w3.org/2000/svg">
+        <polyline points="0,150 25,100 50,190 75,70 100,210 125,60 150,200 175,90 200,220 225,50 250,230 275,75 300,215 325,85 350,205 375,95 400,215 425,70 450,195 475,120 500,150" fill="none" stroke="#8A2BFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="wave-layer wave-3">
+      <svg viewBox="0 0 500 300" xmlns="http://www.w3.org/2000/svg">
+        <polyline points="0,150 30,110 60,185 90,85 120,205 150,95 180,195 210,105 240,210 270,80 300,205 330,100 360,195 390,110 420,200 450,90 480,170 500,150" fill="none" stroke="#8A2BFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-eyebrow" aria-hidden="true">
+      <div class="eyebrow-dot"></div>
+      Live Now · Ibadan
+    </div>
+    <h1 class="hero-title" id="hero-title">Events in <em>Ibadan</em></h1>
+    <p class="hero-sub">Discover live shows, parties &amp; pop-up sets near you</p>
+    <div class="hero-cta-row">
+      <a href="join_us.html" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Join the movement
+      </a>
+      <a href="#events" class="btn-ghost">
+        Browse all events
+      </a>
+    </div>
+    <div class="hero-stats" aria-label="Site statistics">
+      <div class="stat">
+        <div class="stat-num">48<span>+</span></div>
+        <div class="stat-label">Events this month</div>
+      </div>
+<div class="stat">
+        <div class="stat-num">200<span>+</span></div>
+        <div class="stat-label">Registered Members</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FILTERS ─────────────────────────────────────────── -->
+<section class="filters-section" aria-label="Event filters">
+  <div class="filters-inner">
+    <button class="chip active" aria-pressed="true" data-cat="All">All</button>
+    <button class="chip" aria-pressed="false" data-cat="Electronic">Electronic</button>
+    <button class="chip" aria-pressed="false" data-cat="Festival">Festival</button>
+    <button class="chip" aria-pressed="false" data-cat="House">House</button>
+    <button class="chip" aria-pressed="false" data-cat="Afro">Afro</button>
+    <div class="filters-spacer"></div>
+    <button class="filters-mobile-btn" aria-label="Open all filters">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="18" x2="10" y2="18"/></svg>
+      Filters
+    </button>
+    <div class="sort-select" role="button" tabindex="0" aria-label="Sort events">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      <span class="sort-label">Sort:</span>
+      <span class="sort-value">Recommended</span>
+      <span class="chip-caret">▾</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── EVENTS ──────────────────────────────────────────── -->
+<main class="events-section" role="main" id="events">
+  <div class="events-inner">
+    <div class="section-header">
+      <span class="section-title">Upcoming Events</span>
+      <span class="section-count">4 results</span>
+    </div>
+
+    <div class="events-layout">
+      <!-- Event list (rendered by JS) -->
+      <div class="events-list" id="events-list"></div>
+
+      <!-- Map panel -->
+      <aside class="map-panel" aria-label="Event locations map">
+        <div class="map-header">
+          <div class="map-header-title">
+            <span class="map-live-dot"></span>
+            Event Venues — Ibadan
+          </div>
+          <span class="map-venue-count" id="map-venue-count">6 venues</span>
+        </div>
+        <div id="leaflet-map"></div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<!-- ── SEARCH OVERLAY ───────────────────────────────────── -->
+<div id="search-overlay" class="search-overlay" role="dialog" aria-modal="true" aria-labelledby="search-title" hidden>
+  <div class="search-modal">
+    <div class="search-input-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input id="search-input" class="search-input" type="search" placeholder="Search events, artists or venues…" aria-label="Search for events, artists, venues" autocomplete="off" />
+      <button class="search-close" id="search-close" aria-label="Close search">✕</button>
+    </div>
+    <div class="search-suggestions">
+      <div class="suggestion-group">
+        <div class="suggestion-group-label" id="trending-label">Trending</div>
+        <div role="listbox" aria-labelledby="trending-label">
+          <div class="suggestion-item" tabindex="0" role="option">
+            <div class="suggestion-icon">🎵</div>
+            <div>
+              <div class="suggestion-text">Ibadan Afterhours</div>
+              <div class="suggestion-sub">The Dome · Apr 10</div>
+            </div>
+            <div class="search-kbd">↵</div>
+          </div>
+          <div class="suggestion-item" tabindex="0" role="option">
+            <div class="suggestion-icon">🎪</div>
+            <div>
+              <div class="suggestion-text">Lagelu Live Fest</div>
+              <div class="suggestion-sub">Lagelu Park · May 2</div>
+            </div>
+            <div class="search-kbd">↵</div>
+          </div>
+          <div class="suggestion-item" tabindex="0" role="option">
+            <div class="suggestion-icon">✨</div>
+            <div>
+              <div class="suggestion-text">Rooftop Neon Nights</div>
+              <div class="suggestion-sub">Skyline Rooftop · Apr 21</div>
+            </div>
+            <div class="search-kbd">↵</div>
+          </div>
+        </div>
+      </div>
+      <div class="suggestion-group">
+        <div class="suggestion-group-label" id="categories-label">Categories</div>
+        <div role="listbox" aria-labelledby="categories-label">
+          <div class="suggestion-item" tabindex="0" role="option">
+            <div class="suggestion-icon">⚡</div>
+            <div><div class="suggestion-text">Electronic</div></div>
+          </div>
+          <div class="suggestion-item" tabindex="0" role="option">
+            <div class="suggestion-icon">🌊</div>
+            <div><div class="suggestion-text">Afrobeat</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ── Events Data ──────────────────────────────────────────
+const EVENTS = [
+  {
+    id: 1,
+    title: 'Ibadan Afterhours',
+    category: 'Electronic',
+    date: 'Sat, Apr 10',
+    dateISO: '2026-04-10',
+    time: '23:00',
+    venue: 'The Dome',
+    city: 'Ibadan',
+    desc: "Late-night DJ sets bringing Ibadan's best electronic producers and crowd energy to The Dome.",
+    price: 2500,
+    free: false,
+    featured: true,
+    imgClass: 'card-img-1',
+    imgSvg: `<circle cx="24" cy="24" r="20" fill="rgba(138,43,255,0.2)" stroke="rgba(138,43,255,0.4)" stroke-width="1.5"/><path d="M18 14 L30 24 L18 34 Z" fill="#8A2BFF"/>`
+  },
+  {
+    id: 2,
+    title: 'Lagelu Live Fest',
+    category: 'Festival',
+    date: 'Sat, May 2',
+    dateISO: '2026-05-02',
+    time: '15:00',
+    venue: 'Lagelu Park',
+    city: 'Ibadan',
+    desc: 'A vibrant day festival featuring top afrobeat acts and local stars across multiple stages at Lagelu Park.',
+    price: 5000,
+    free: false,
+    featured: false,
+    imgClass: 'card-img-2',
+    imgSvg: `<circle cx="24" cy="24" r="20" fill="rgba(80,227,194,0.15)" stroke="rgba(80,227,194,0.3)" stroke-width="1.5"/><path d="M16 32 Q24 12 32 32" fill="none" stroke="#50E3C2" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="22" r="3" fill="#50E3C2"/>`
+  },
+  {
+    id: 3,
+    title: 'Rooftop Neon Nights',
+    category: 'House',
+    date: 'Mon, Apr 21',
+    dateISO: '2026-04-21',
+    time: '20:00',
+    venue: 'Skyline Rooftop',
+    city: 'Ibadan',
+    desc: 'An intimate rooftop party with house music, neon visuals and panoramic skyline views of Ibadan.',
+    price: 3500,
+    free: false,
+    featured: false,
+    imgClass: 'card-img-3',
+    imgSvg: `<circle cx="24" cy="24" r="20" fill="rgba(199,125,255,0.15)" stroke="rgba(199,125,255,0.3)" stroke-width="1.5"/><polygon points="24,12 28,20 38,20 30,26 33,36 24,30 15,36 18,26 10,20 20,20" fill="rgba(199,125,255,0.5)" stroke="#C77DFF" stroke-width="1"/>`
+  },
+  {
+    id: 4,
+    title: 'AfroWave Showcase',
+    category: 'Afro',
+    date: 'Thu, Apr 30',
+    dateISO: '2026-04-30',
+    time: '19:00',
+    venue: 'The Underground',
+    city: 'Ibadan',
+    desc: "A showcase of rising Afro-fusion artists and experimental sounds pushing Ibadan's music scene forward.",
+    price: 2000,
+    free: false,
+    featured: false,
+    imgClass: 'card-img-4',
+    imgSvg: `<circle cx="24" cy="24" r="20" fill="rgba(255,180,50,0.12)" stroke="rgba(255,180,50,0.3)" stroke-width="1.5"/><path d="M14 24 Q24 10 34 24 Q24 38 14 24Z" fill="rgba(255,180,50,0.3)" stroke="#FFB432" stroke-width="1.5"/>`
+  },
+  {
+    id: 5,
+    title: 'Bass Cathedral',
+    category: 'Electronic',
+    date: 'Fri, May 8',
+    dateISO: '2026-05-08',
+    time: '22:00',
+    venue: 'Club Onyx',
+    city: 'Ibadan',
+    desc: 'A deep bass experience curated for the underground scene. Expect sub-heavy sets and immersive lighting.',
+    price: 0,
+    free: true,
+    featured: false,
+    imgClass: 'card-img-1',
+    imgSvg: `<circle cx="24" cy="24" r="20" fill="rgba(138,43,255,0.2)" stroke="rgba(138,43,255,0.4)" stroke-width="1.5"/><rect x="16" y="16" width="16" height="16" rx="2" fill="rgba(138,43,255,0.5)" stroke="#8A2BFF" stroke-width="1.5"/>`
+  },
+  {
+    id: 6,
+    title: 'Naija Vibes Night',
+    category: 'Afro',
+    date: 'Sat, May 16',
+    dateISO: '2026-05-16',
+    time: '20:00',
+    venue: 'Ventura Hall',
+    city: 'Ibadan',
+    desc: 'Celebrating Nigerian sound — from Afrobeats to Highlife — with live bands and top DJs on one stage.',
+    price: 4000,
+    free: false,
+    featured: false,
+    imgClass: 'card-img-4',
+    imgSvg: `<circle cx="24" cy="24" r="20" fill="rgba(255,180,50,0.12)" stroke="rgba(255,180,50,0.3)" stroke-width="1.5"/><path d="M12 24 Q18 14 24 24 Q30 34 36 24" fill="none" stroke="#FFB432" stroke-width="2.5" stroke-linecap="round"/>`
+  }
+];
+
+// ── State ─────────────────────────────────────────────────
+let activeCategory = 'All';
+let sortOrder = 'recommended';
+let searchQuery = '';
+
+// ── Render ───────────────────────────────────────────────
+function renderCard(ev) {
+  return `
+  <article class="event-card" tabindex="0" aria-label="${ev.title} event" data-id="${ev.id}" data-category="${ev.category}">
+    <div class="event-img-wrap">
+      <div class="event-img-placeholder ${ev.imgClass}">
+        <svg width="48" height="48" viewBox="0 0 48 48" fill="none">${ev.imgSvg}</svg>
+      </div>
+    </div>
+    <div class="event-content">
+      <div class="event-top">
+        <div class="date-pill">${ev.date}</div>
+        <div class="category-tag">${ev.category}</div>
+      </div>
+      <h2 class="event-title">${ev.title}</h2>
+      <p class="event-desc">${ev.desc}</p>
+      <div class="event-meta">
+        <div class="meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span class="meta-venue">${ev.venue}</span>
+          <div class="dot"></div>
+          <span>${ev.city}</span>
+        </div>
+        <div class="meta-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          ${ev.time}
+        </div>
+      </div>
+    </div>
+    ${ev.featured ? '<div class="featured-badge">Featured</div>' : ''}
+  </article>`;
+}
+
+function getFiltered() {
+  let list = EVENTS.slice();
+  if (activeCategory !== 'All') {
+    list = list.filter(e => e.category === activeCategory);
+  }
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    list = list.filter(e =>
+      e.title.toLowerCase().includes(q) ||
+      e.venue.toLowerCase().includes(q) ||
+      e.category.toLowerCase().includes(q)
+    );
+  }
+  if (sortOrder === 'date') {
+    list.sort((a, b) => a.dateISO.localeCompare(b.dateISO));
+  } else if (sortOrder === 'price-asc') {
+    list.sort((a, b) => a.price - b.price);
+  } else if (sortOrder === 'price-desc') {
+    list.sort((a, b) => b.price - a.price);
+  } else {
+    list.sort((a, b) => b.featured - a.featured);
+  }
+  return list;
+}
+
+function renderEvents() {
+  const list = getFiltered();
+  const container = document.getElementById('events-list');
+  const countEl = document.querySelector('.section-count');
+  countEl.textContent = `${list.length} result${list.length !== 1 ? 's' : ''}`;
+  if (list.length === 0) {
+    container.innerHTML = `<div style="color:var(--muted);padding:40px 0;text-align:center;">No events found. Try a different filter or search.</div>`;
+    return;
+  }
+  container.innerHTML = list.map(renderCard).join('');
+  attachCardListeners();
+}
+
+function attachCardListeners() {
+  document.querySelectorAll('.event-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('.attend-btn')) return;
+      window.location.href = `event_detail.html?id=${card.dataset.id}`;
+    });
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') card.click();
+    });
+  });
+  document.querySelectorAll('.attend-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.location.href = `join.html?id=${btn.dataset.id}`;
+    });
+  });
+}
+
+// Initial render
+renderEvents();
+
+// ── Category filter chips ────────────────────────────────
+const CATEGORIES = ['All', 'Electronic', 'Festival', 'House', 'Afro'];
+const categoryChip = document.querySelector('.chip[data-filter="category"]');
+
+document.querySelectorAll('.chip[data-cat]').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip[data-cat]').forEach(c => {
+      c.classList.remove('active');
+      c.setAttribute('aria-pressed', 'false');
+    });
+    chip.classList.add('active');
+    chip.setAttribute('aria-pressed', 'true');
+    activeCategory = chip.dataset.cat;
+    renderEvents();
+  });
+  chip.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chip.click(); }
+  });
+});
+
+// ── Sort ─────────────────────────────────────────────────
+const sortEl = document.querySelector('.sort-select');
+const sortValueEl = document.querySelector('.sort-value');
+const sortOptions = [
+  { key: 'recommended', label: 'Recommended' },
+  { key: 'date', label: 'By Date' },
+  { key: 'price-asc', label: 'Price ↑' },
+  { key: 'price-desc', label: 'Price ↓' }
+];
+let sortIndex = 0;
+sortEl.addEventListener('click', () => {
+  sortIndex = (sortIndex + 1) % sortOptions.length;
+  sortOrder = sortOptions[sortIndex].key;
+  sortValueEl.textContent = sortOptions[sortIndex].label;
+  renderEvents();
+});
+sortEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sortEl.click(); }
+});
+
+// ── Search overlay ───────────────────────────────────────
+const overlay = document.getElementById('search-overlay');
+const openBtn = document.getElementById('search-open');
+const closeBtn = document.getElementById('search-close');
+const searchInput = document.getElementById('search-input');
+
+function openSearch() {
+  overlay.hidden = false;
+  overlay.offsetHeight;
+  overlay.classList.add('open');
+  searchInput.focus();
+}
+function closeSearch() {
+  overlay.classList.remove('open');
+  overlay.addEventListener('transitionend', () => { overlay.hidden = true; }, { once: true });
+  openBtn.focus();
+}
+
+openBtn.addEventListener('click', openSearch);
+closeBtn.addEventListener('click', closeSearch);
+overlay.addEventListener('click', (e) => { if (e.target === overlay) closeSearch(); });
+overlay.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeSearch();
+  if (e.key === 'Tab') {
+    const focusable = overlay.querySelectorAll('button, input, [tabindex="0"]');
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+
+searchInput.addEventListener('input', () => {
+  searchQuery = searchInput.value.trim();
+  renderEvents();
+  if (searchQuery) closeSearch();
+});
+
+// ── Suggestion items ─────────────────────────────────────
+document.querySelectorAll('.suggestion-item').forEach(item => {
+  item.addEventListener('click', () => {
+    const text = item.querySelector('.suggestion-text')?.textContent || '';
+    searchInput.value = text;
+    searchQuery = text;
+    closeSearch();
+    renderEvents();
+  });
+  item.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') item.click();
+  });
+});
+
+// ── Auth state → update navbar button ────────────────────
+(async () => {
+  const { createClient } = window.supabase;
+  const sb = createClient(
+    'https://gowuoivgnwbriqskcprk.supabase.co',
+    'sb_publishable_ITDCyTIaCdzLU1AcnmRdAQ_HZiEzGWe'
+  );
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) {
+    const { data: profile } = await sb.from('profiles').select('first_name,avatar_initial').eq('id', session.user.id).single();
+    const authBtn   = document.getElementById('auth-btn');
+    const authLabel = document.getElementById('auth-label');
+    const authAvatar = document.getElementById('auth-avatar');
+    if (profile) {
+      authAvatar.textContent = profile.avatar_initial || profile.first_name.charAt(0).toUpperCase();
+      authLabel.textContent  = profile.first_name;
+      authBtn.href = 'profile.html';
+    }
+  }
+})();
+</script>
+
+<script>
+// ── Leaflet Map — Ibadan ──────────────────────────────────
+(function () {
+  // Venue coordinates in Ibadan, Nigeria
+  const VENUES = [
+    { name: 'The Dome',        lat: 7.3986, lng: 3.9088, event: 'Ibadan Afterhours',   cat: 'Electronic', id: 1 },
+    { name: 'Lagelu Park',     lat: 7.4250, lng: 3.9400, event: 'Lagelu Live Fest',    cat: 'Festival',   id: 2 },
+    { name: 'Skyline Rooftop', lat: 7.3775, lng: 3.9170, event: 'Rooftop Neon Nights', cat: 'House',      id: 3 },
+    { name: 'The Underground', lat: 7.3900, lng: 3.8970, event: 'AfroWave Showcase',   cat: 'Afro',       id: 4 },
+    { name: 'Club Onyx',       lat: 7.4050, lng: 3.9300, event: 'Bass Cathedral',      cat: 'Electronic', id: 5 },
+    { name: 'Ventura Hall',    lat: 7.3700, lng: 3.9050, event: 'Naija Vibes Night',   cat: 'Afro',       id: 6 },
+  ];
+
+  // Dark tile layer using CartoDB Dark Matter (no API key needed)
+  const map = L.map('leaflet-map', {
+    center: [7.3964, 3.9170],
+    zoom: 13,
+    zoomControl: true,
+    scrollWheelZoom: false,
+  });
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 19,
+  }).addTo(map);
+
+  // Custom purple pin icon
+  const pinIcon = L.divIcon({
+    className: '',
+    html: `<div style="
+      width:14px;height:14px;border-radius:50%;
+      background:#8A2BFF;
+      box-shadow:0 0 0 3px rgba(138,43,255,0.3),0 0 16px rgba(138,43,255,0.6);
+      border:2px solid #fff;
+    "></div>`,
+    iconSize: [14, 14],
+    iconAnchor: [7, 7],
+    popupAnchor: [0, -12],
+  });
+
+  VENUES.forEach(v => {
+    const marker = L.marker([v.lat, v.lng], { icon: pinIcon }).addTo(map);
+    marker.bindPopup(`
+      <div class="map-popup-title">${v.event}</div>
+      <div class="map-popup-meta">📍 ${v.name} &nbsp;·&nbsp; ${v.cat}</div>
+      <a href="event_detail.html?id=${v.id}" class="map-popup-badge">View Event →</a>
+    `, { maxWidth: 220 });
+  });
+
+  // Update venue count label
+  const countEl = document.getElementById('map-venue-count');
+  if (countEl) countEl.textContent = `${VENUES.length} venues`;
+})();
+</script>
+</body>
+</html>

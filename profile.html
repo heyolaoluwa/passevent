@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Profile — PassEvents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #07070B;
+  --surface: #0F1216;
+  --surface-2: #13171D;
+  --accent: #8A2BFF;
+  --accent-2: #6F1BFF;
+  --accent-glow: rgba(138,43,255,0.18);
+  --accent-glow-strong: rgba(138,43,255,0.35);
+  --teal: #50E3C2;
+  --teal-glow: rgba(80,227,194,0.15);
+  --text: #E6E6E6;
+  --muted: #A6A6B0;
+  --border: rgba(138,43,255,0.15);
+  --border-input: rgba(138,43,255,0.25);
+  --nav-h: 72px;
+  --pad: 24px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --fast: 150ms ease;
+  --font-head: 'Orbitron', sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.6; overflow-x: hidden; min-height: 100vh; }
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; border: none; background: none; font: inherit; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 99px; }
+:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-glow-strong); border-radius: 4px; }
+
+/* ── NAV ─────────────────────────────────────────────────── */
+.top-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--nav-h);
+  background: rgba(15,18,22,0.65);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner { max-width: 1100px; margin: 0 auto; height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--pad); }
+.logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-head); font-size: 14px; font-weight: 700; letter-spacing: 0.1em; }
+.logo-mark { width: 34px; height: 34px; background: linear-gradient(135deg, #50E3C2, #1E3A5F); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; color: #fff; }
+.logo-text { display: flex; flex-direction: column; line-height: 1; }
+.logo-text span:first-child { font-size: 12px; color: #50E3C2; letter-spacing: 0.15em; }
+.logo-text span:last-child { font-size: 9px; color: var(--muted); letter-spacing: 0.2em; font-weight: 400; }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.btn-events { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; color: var(--muted); background: rgba(138,43,255,0.06); transition: all var(--fast); }
+.btn-events:hover { border-color: rgba(138,43,255,0.4); color: var(--text); }
+.btn-signout { display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border: 1px solid rgba(255,92,92,0.25); border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; color: #FF8080; background: rgba(255,92,92,0.06); transition: all var(--fast); }
+.btn-signout:hover { border-color: rgba(255,92,92,0.5); background: rgba(255,92,92,0.12); }
+
+/* ── PAGE ────────────────────────────────────────────────── */
+.page { max-width: 1100px; margin: 0 auto; padding: calc(var(--nav-h) + 48px) var(--pad) 80px; }
+
+/* ── PROFILE HEADER CARD ─────────────────────────────────── */
+.profile-header {
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 20px;
+  padding: 36px;
+  display: flex; align-items: center; gap: 28px;
+  margin-bottom: 28px;
+  position: relative; overflow: hidden;
+}
+.profile-header::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--teal));
+}
+@media (max-width: 600px) { .profile-header { flex-direction: column; text-align: center; gap: 16px; } }
+
+.profile-avatar-lg {
+  width: 80px; height: 80px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head); font-size: 28px; font-weight: 900; color: #fff;
+  box-shadow: 0 0 0 4px rgba(138,43,255,0.2);
+}
+.profile-info { flex: 1; }
+.profile-name { font-family: var(--font-head); font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.profile-email { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.profile-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 99px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; }
+.badge-member { border: 1px solid rgba(80,227,194,0.3); background: rgba(80,227,194,0.08); color: var(--teal); }
+.badge-ibadan { border: 1px solid rgba(138,43,255,0.3); background: rgba(138,43,255,0.08); color: var(--accent); }
+.profile-joined { margin-left: auto; text-align: right; }
+.joined-label { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2px; }
+.joined-date { font-family: var(--font-head); font-size: 13px; color: var(--text); }
+@media (max-width: 600px) { .profile-joined { margin-left: 0; text-align: center; } }
+
+/* ── STAT PILLS ──────────────────────────────────────────── */
+.stats-row { display: flex; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+.stat-pill {
+  flex: 1; min-width: 140px;
+  background: var(--surface); border: 1px solid rgba(255,255,255,0.05);
+  border-radius: var(--radius-md); padding: 20px 24px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.stat-pill-num { font-family: var(--font-head); font-size: 26px; font-weight: 700; color: var(--text); }
+.stat-pill-num span { color: var(--accent); }
+.stat-pill-label { font-size: 12px; color: var(--muted); }
+
+/* ── GRID ────────────────────────────────────────────────── */
+.content-grid { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start; }
+@media (max-width: 860px) { .content-grid { grid-template-columns: 1fr; } }
+
+/* ── SECTION CARD ────────────────────────────────────────── */
+.section-card { background: var(--surface); border: 1px solid rgba(255,255,255,0.05); border-radius: var(--radius-md); padding: 28px; }
+.section-card + .section-card { margin-top: 20px; }
+.section-title { font-family: var(--font-head); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+
+/* ── EVENT REGISTRATION ROW ──────────────────────────────── */
+.reg-list { display: flex; flex-direction: column; gap: 12px; }
+.reg-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px;
+  background: var(--surface-2);
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--fast);
+}
+.reg-item:hover { border-color: rgba(138,43,255,0.2); }
+.reg-icon { width: 42px; height: 42px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.reg-info { flex: 1; min-width: 0; }
+.reg-title { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reg-meta { font-size: 12px; color: var(--muted); }
+.reg-date { font-size: 11px; color: var(--muted); white-space: nowrap; margin-left: auto; }
+.reg-badge { display: inline-flex; padding: 3px 9px; border-radius: 99px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; background: rgba(80,227,194,0.1); border: 1px solid rgba(80,227,194,0.25); color: var(--teal); }
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+.empty-state-icon { font-size: 36px; margin-bottom: 12px; }
+.empty-state-text { font-size: 14px; margin-bottom: 16px; }
+.btn-browse { display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; color: var(--muted); background: rgba(138,43,255,0.06); transition: all var(--fast); }
+.btn-browse:hover { border-color: rgba(138,43,255,0.4); color: var(--text); }
+
+/* ── EDIT FORM ───────────────────────────────────────────── */
+.form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+.form-input { background: var(--surface-2); border: 1px solid var(--border-input); border-radius: var(--radius-sm); padding: 11px 13px; font-family: var(--font-body); font-size: 14px; color: var(--text); width: 100%; transition: border-color var(--fast), box-shadow var(--fast); }
+.form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.form-input::placeholder { color: rgba(166,166,176,0.4); }
+.btn-save { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 13px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; color: #fff; box-shadow: 0 6px 24px var(--accent-glow); transition: transform 150ms ease, box-shadow 150ms ease, opacity 150ms ease; }
+.btn-save:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 10px 36px var(--accent-glow-strong); }
+.btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
+.save-msg { font-size: 12px; text-align: center; margin-top: 10px; color: var(--teal); display: none; }
+.save-msg.show { display: block; }
+
+/* ── SKELETON LOADER ─────────────────────────────────────── */
+.skeleton { background: linear-gradient(90deg, var(--surface-2) 25%, rgba(30,35,45,0.8) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 6px; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* ── SPINNER ─────────────────────────────────────────────── */
+.spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* CARD BG */
+.card-img-1 { background: linear-gradient(135deg, #1a0533, #0d1a2e); }
+.card-img-2 { background: linear-gradient(135deg, #0d2b1a, #1a2b0a); }
+.card-img-3 { background: linear-gradient(135deg, #2a0a2e, #1a0d2a); }
+.card-img-4 { background: linear-gradient(135deg, #1a1000, #2b1a00); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="top-nav" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a class="logo" href="passevents_homepage.html">
+      <div class="logo-mark">PE</div>
+      <div class="logo-text"><span>PASS</span><span>EVENTS</span></div>
+    </a>
+    <div class="nav-right">
+      <a href="passevents_homepage.html#events" class="btn-events">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+        Events
+      </a>
+      <button class="btn-signout" id="btn-signout">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="page" id="page-root">
+  <!-- loaded by JS -->
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://gowuoivgnwbriqskcprk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ITDCyTIaCdzLU1AcnmRdAQ_HZiEzGWe';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const EVENT_MAP = {
+  1: { title: 'Ibadan Afterhours', venue: 'The Dome', date: 'Apr 10', imgClass: 'card-img-1', icon: '🎛️' },
+  2: { title: 'Lagelu Live Fest', venue: 'Lagelu Park', date: 'May 2', imgClass: 'card-img-2', icon: '🎪' },
+  3: { title: 'Rooftop Neon Nights', venue: 'Skyline Rooftop', date: 'Apr 21', imgClass: 'card-img-3', icon: '✨' },
+  4: { title: 'AfroWave Showcase', venue: 'The Underground', date: 'Apr 30', imgClass: 'card-img-4', icon: '🌊' },
+  5: { title: 'Bass Cathedral', venue: 'Club Onyx', date: 'May 8', imgClass: 'card-img-1', icon: '🔊' },
+  6: { title: 'Naija Vibes Night', venue: 'Ventura Hall', date: 'May 16', imgClass: 'card-img-4', icon: '🇳🇬' }
+};
+
+// ── Auth guard ────────────────────────────────────────────
+async function init() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    window.location.href = 'join_us.html';
+    return;
+  }
+
+  const user = session.user;
+
+  // Load profile + registrations in parallel
+  const [profileRes, regsRes] = await Promise.all([
+    sb.from('profiles').select('*').eq('id', user.id).single(),
+    sb.from('registrations').select('*').eq('email', user.email).order('created_at', { ascending: false })
+  ]);
+
+  const profile = profileRes.data;
+  const regs = regsRes.data || [];
+
+  if (!profile) {
+    window.location.href = 'join_us.html';
+    return;
+  }
+
+  renderPage(user, profile, regs);
+}
+
+// ── Render full page ──────────────────────────────────────
+function renderPage(user, profile, regs) {
+  const joinedDate = new Date(profile.created_at || user.created_at);
+  const joinedStr  = joinedDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const initial    = profile.avatar_initial || profile.first_name.charAt(0).toUpperCase();
+
+  document.title = `${profile.first_name} ${profile.last_name} — PassEvents`;
+
+  document.getElementById('page-root').innerHTML = `
+    <!-- Profile header -->
+    <div class="profile-header">
+      <div class="profile-avatar-lg">${initial}</div>
+      <div class="profile-info">
+        <div class="profile-name">${profile.first_name} ${profile.last_name}</div>
+        <div class="profile-email">${profile.email}</div>
+        <div class="profile-badges">
+          <span class="badge badge-member">✓ Member</span>
+          <span class="badge badge-ibadan">📍 Ibadan</span>
+        </div>
+      </div>
+      <div class="profile-joined">
+        <div class="joined-label">Member since</div>
+        <div class="joined-date">${joinedStr}</div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-pill">
+        <div class="stat-pill-num">${regs.length}<span>+</span></div>
+        <div class="stat-pill-label">Events registered</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill-num">0<span></span></div>
+        <div class="stat-pill-label">Events attended</div>
+      </div>
+      <div class="stat-pill">
+        <div class="stat-pill-num">IBD</div>
+        <div class="stat-pill-label">Your city</div>
+      </div>
+    </div>
+
+    <!-- Content grid -->
+    <div class="content-grid">
+      <!-- Left: registrations -->
+      <div>
+        <div class="section-card">
+          <div class="section-title">My Event Registrations</div>
+          ${regs.length === 0 ? `
+            <div class="empty-state">
+              <div class="empty-state-icon">🎟️</div>
+              <div class="empty-state-text">You haven't registered for any events yet.</div>
+              <a href="passevents_homepage.html#events" class="btn-browse">Browse Events</a>
+            </div>` : `
+            <div class="reg-list">
+              ${regs.map(r => {
+                const ev = EVENT_MAP[r.event_id] || {};
+                const date = new Date(r.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+                return `
+                  <div class="reg-item">
+                    <div class="reg-icon ${ev.imgClass || ''}">${ev.icon || '🎵'}</div>
+                    <div class="reg-info">
+                      <div class="reg-title">${r.event_title}</div>
+                      <div class="reg-meta">${ev.venue || ''} · ${ev.date || ''}</div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                      <span class="reg-badge">Registered</span>
+                      <span class="reg-date">Signed up ${date}</span>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>`}
+        </div>
+      </div>
+
+      <!-- Right: edit profile -->
+      <div>
+        <div class="section-card">
+          <div class="section-title">Edit Profile</div>
+          <div class="form-group">
+            <label class="form-label" for="edit-fname">First Name</label>
+            <input id="edit-fname" class="form-input" type="text" value="${profile.first_name}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-lname">Last Name</label>
+            <input id="edit-lname" class="form-input" type="text" value="${profile.last_name}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" value="${profile.email}" disabled style="opacity:0.5;cursor:not-allowed;" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-phone">Phone Number</label>
+            <input id="edit-phone" class="form-input" type="tel" value="${profile.phone || ''}" placeholder="+234 801 234 5678" />
+          </div>
+          <button class="btn-save" id="btn-save">Save Changes</button>
+          <div class="save-msg" id="save-msg">✓ Profile updated!</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Save profile changes
+  document.getElementById('btn-save').addEventListener('click', async () => {
+    const btn = document.getElementById('btn-save');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div>';
+
+    const fn    = document.getElementById('edit-fname').value.trim();
+    const ln    = document.getElementById('edit-lname').value.trim();
+    const phone = document.getElementById('edit-phone').value.trim();
+
+    await sb.from('profiles').update({
+      first_name: fn || profile.first_name,
+      last_name:  ln || profile.last_name,
+      phone:      phone,
+      avatar_initial: (fn || profile.first_name).charAt(0).toUpperCase()
+    }).eq('id', user.id);
+
+    btn.disabled = false;
+    btn.textContent = 'Save Changes';
+    const msg = document.getElementById('save-msg');
+    msg.classList.add('show');
+    setTimeout(() => msg.classList.remove('show'), 3000);
+  });
+}
+
+// ── Sign out ──────────────────────────────────────────────
+document.getElementById('btn-signout').addEventListener('click', async () => {
+  await sb.auth.signOut();
+  window.location.href = 'passevents_homepage.html';
+});
+
+init();
+</script>
+</body>
+</html>

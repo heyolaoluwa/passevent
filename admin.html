@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin — PassEvents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #07070B;
+  --surface: #0F1216;
+  --surface-2: #13171D;
+  --surface-3: #181D24;
+  --accent: #8A2BFF;
+  --accent-2: #6F1BFF;
+  --accent-glow: rgba(138,43,255,0.18);
+  --accent-glow-strong: rgba(138,43,255,0.35);
+  --teal: #50E3C2;
+  --teal-dim: rgba(80,227,194,0.12);
+  --red: #FF5C5C;
+  --red-dim: rgba(255,92,92,0.1);
+  --amber: #FFB432;
+  --amber-dim: rgba(255,180,50,0.1);
+  --green: #4ADE80;
+  --green-dim: rgba(74,222,128,0.1);
+  --text: #E6E6E6;
+  --muted: #A6A6B0;
+  --border: rgba(138,43,255,0.15);
+  --border-light: rgba(255,255,255,0.05);
+  --sidebar-w: 240px;
+  --nav-h: 60px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --fast: 150ms ease;
+  --font-head: 'Orbitron', sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 14px; line-height: 1.6; overflow-x: hidden; min-height: 100vh; }
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; border: none; background: none; font: inherit; color: inherit; }
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 99px; }
+:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent-glow-strong); border-radius: 4px; }
+
+/* ── ACCESS DENIED / LOADING ──────────────────────────── */
+#access-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 24px;
+}
+.access-card { max-width: 380px; }
+.access-icon { font-size: 48px; margin-bottom: 16px; }
+.access-title { font-family: var(--font-head); font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.access-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; line-height: 1.6; }
+.btn-back { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; color: var(--muted); background: rgba(138,43,255,0.06); transition: all var(--fast); }
+.btn-back:hover { color: var(--text); border-color: rgba(138,43,255,0.4); }
+
+/* ── LAYOUT ───────────────────────────────────────────── */
+#app { display: none; min-height: 100vh; }
+#app.show { display: flex; }
+
+/* ── SIDEBAR ──────────────────────────────────────────── */
+.sidebar {
+  width: var(--sidebar-w); flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border-light);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;
+  overflow-y: auto;
+}
+.sidebar-logo {
+  padding: 20px 20px 16px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--border-light);
+}
+.logo-mark { width: 34px; height: 34px; background: linear-gradient(135deg, #50E3C2, #1E3A5F); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-size: 10px; font-weight: 900; color: #fff; flex-shrink: 0; }
+.logo-text { display: flex; flex-direction: column; line-height: 1; }
+.logo-text span:first-child { font-size: 11px; color: #50E3C2; letter-spacing: 0.15em; font-family: var(--font-head); font-weight: 700; }
+.logo-text span:last-child { font-size: 9px; color: var(--muted); letter-spacing: 0.2em; }
+.sidebar-badge { margin-left: auto; padding: 2px 8px; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); font-size: 9px; font-weight: 700; color: #fff; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+
+.sidebar-section-label { padding: 18px 20px 8px; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 20px; font-size: 13px; font-weight: 500; color: var(--muted);
+  cursor: pointer; border-left: 3px solid transparent;
+  transition: all var(--fast); -webkit-user-select: none; user-select: none;
+}
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.6; transition: opacity var(--fast); }
+.nav-item:hover { color: var(--text); background: rgba(138,43,255,0.05); }
+.nav-item:hover svg { opacity: 1; }
+.nav-item.active { color: var(--text); background: rgba(138,43,255,0.08); border-left-color: var(--accent); }
+.nav-item.active svg { opacity: 1; }
+.nav-badge { margin-left: auto; padding: 2px 7px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; }
+
+.sidebar-user {
+  margin-top: auto; padding: 16px 20px;
+  border-top: 1px solid var(--border-light);
+  display: flex; align-items: center; gap: 10px;
+}
+.user-avatar-sm { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.user-info { flex: 1; min-width: 0; }
+.user-name-sm { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role-sm { font-size: 10px; color: var(--accent); letter-spacing: 0.04em; }
+.btn-signout-sm { color: var(--muted); flex-shrink: 0; transition: color var(--fast); display: flex; align-items: center; }
+.btn-signout-sm:hover { color: var(--red); }
+.btn-signout-sm svg { width: 15px; height: 15px; }
+
+/* ── MAIN CONTENT ─────────────────────────────────────── */
+.main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ── TOP BAR ──────────────────────────────────────────── */
+.topbar {
+  height: var(--nav-h); background: rgba(15,18,22,0.8);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-light);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; position: sticky; top: 0; z-index: 40;
+}
+.topbar-title { font-family: var(--font-head); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--text); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.topbar-time { font-size: 12px; color: var(--muted); font-family: var(--font-head); }
+.live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+/* ── PAGE CONTENT ─────────────────────────────────────── */
+.content { padding: 28px; flex: 1; }
+
+/* ── PANELS ───────────────────────────────────────────── */
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* ── PAGE HEADER ──────────────────────────────────────── */
+.page-header { margin-bottom: 24px; }
+.page-title { font-family: var(--font-head); font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.page-sub { font-size: 13px; color: var(--muted); }
+
+/* ── STAT CARDS ───────────────────────────────────────── */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border-light);
+  border-radius: var(--radius-md); padding: 22px 20px;
+  position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.stat-card.purple::before { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.stat-card.teal::before   { background: linear-gradient(90deg, var(--teal), #1FB89A); }
+.stat-card.amber::before  { background: linear-gradient(90deg, var(--amber), #E09000); }
+.stat-card.green::before  { background: linear-gradient(90deg, var(--green), #22C55E); }
+.stat-card.red::before    { background: linear-gradient(90deg, var(--red), #E03030); }
+.stat-num { font-family: var(--font-head); font-size: 28px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.stat-label { font-size: 12px; color: var(--muted); }
+.stat-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 28px; opacity: 0.12; }
+
+/* ── CARD ─────────────────────────────────────────────── */
+.card { background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius-md); }
+.card-header { padding: 18px 22px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.card-title { font-family: var(--font-head); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.card-body { padding: 0; }
+.card + .card { margin-top: 20px; }
+
+/* ── TABLE ────────────────────────────────────────────── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 11px 18px; font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--muted); text-align: left;
+  border-bottom: 1px solid var(--border-light); white-space: nowrap;
+  background: var(--surface-2);
+}
+tbody tr { border-bottom: 1px solid var(--border-light); transition: background var(--fast); }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: rgba(138,43,255,0.04); }
+tbody td { padding: 13px 18px; font-size: 13px; color: var(--text); vertical-align: middle; }
+.td-muted { color: var(--muted); font-size: 12px; }
+
+/* ── BADGES ───────────────────────────────────────────── */
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap; }
+.badge-pending  { background: var(--amber-dim); border: 1px solid rgba(255,180,50,0.3);  color: var(--amber); }
+.badge-approved { background: var(--green-dim);  border: 1px solid rgba(74,222,128,0.3);  color: var(--green); }
+.badge-rejected { background: var(--red-dim);    border: 1px solid rgba(255,92,92,0.3);   color: var(--red); }
+.badge-super    { background: linear-gradient(90deg,rgba(138,43,255,0.2),rgba(111,27,255,0.2)); border: 1px solid rgba(138,43,255,0.4); color: var(--accent); }
+.badge-admin    { background: rgba(80,227,194,0.1); border: 1px solid rgba(80,227,194,0.3); color: var(--teal); }
+.badge-user     { background: var(--surface-2);     border: 1px solid var(--border-light);   color: var(--muted); }
+
+/* ── ACTION BUTTONS ───────────────────────────────────── */
+.btn-approve {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 13px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  background: var(--green-dim); border: 1px solid rgba(74,222,128,0.3); color: var(--green);
+  transition: all var(--fast);
+}
+.btn-approve:hover { background: rgba(74,222,128,0.2); }
+.btn-reject {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 13px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  background: var(--red-dim); border: 1px solid rgba(255,92,92,0.3); color: var(--red);
+  transition: all var(--fast);
+}
+.btn-reject:hover { background: rgba(255,92,92,0.18); }
+.btn-feature {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 13px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  background: var(--amber-dim); border: 1px solid rgba(255,180,50,0.3); color: var(--amber);
+  transition: all var(--fast);
+}
+.btn-feature:hover { background: rgba(255,180,50,0.18); }
+.actions-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ── ROLE SELECT ──────────────────────────────────────── */
+.role-select {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 6px; padding: 5px 10px; font-size: 12px; color: var(--text);
+  font-family: var(--font-body); cursor: pointer; transition: border-color var(--fast);
+}
+.role-select:focus { outline: none; border-color: var(--accent); }
+
+/* ── FILTERS BAR ──────────────────────────────────────── */
+.filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.filter-btn {
+  padding: 7px 14px; border-radius: 99px; font-size: 12px; font-weight: 500;
+  border: 1px solid var(--border-light); color: var(--muted);
+  transition: all var(--fast); cursor: pointer;
+}
+.filter-btn:hover, .filter-btn.active { border-color: rgba(138,43,255,0.4); color: var(--text); background: rgba(138,43,255,0.08); }
+.filter-btn.active { color: var(--accent); }
+.search-input {
+  background: var(--surface-2); border: 1px solid var(--border-light);
+  border-radius: 8px; padding: 7px 13px; font-size: 12px; color: var(--text);
+  font-family: var(--font-body); min-width: 200px; transition: border-color var(--fast);
+}
+.search-input:focus { outline: none; border-color: var(--accent); }
+.search-input::placeholder { color: var(--muted); }
+
+/* ── ACTIVITY FEED ────────────────────────────────────── */
+.activity-list { padding: 8px 0; }
+.activity-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 22px; border-bottom: 1px solid var(--border-light); }
+.activity-item:last-child { border-bottom: none; }
+.activity-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+.dot-green  { background: var(--green);  box-shadow: 0 0 6px var(--green); }
+.dot-amber  { background: var(--amber);  box-shadow: 0 0 6px var(--amber); }
+.dot-red    { background: var(--red);    box-shadow: 0 0 6px var(--red); }
+.dot-purple { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.dot-teal   { background: var(--teal);   box-shadow: 0 0 6px var(--teal); }
+.activity-text { flex: 1; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.activity-text strong { color: var(--text); font-weight: 500; }
+.activity-time { font-size: 11px; color: var(--muted); white-space: nowrap; margin-top: 2px; }
+
+/* ── OVERVIEW GRID ────────────────────────────────────── */
+.overview-grid { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+@media (max-width: 900px) { .overview-grid { grid-template-columns: 1fr; } }
+
+/* ── EMPTY STATE ──────────────────────────────────────── */
+.empty-row td { text-align: center; padding: 48px 20px; color: var(--muted); }
+.empty-row td span { display: block; font-size: 28px; margin-bottom: 8px; }
+
+/* ── TOAST ────────────────────────────────────────────── */
+#toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 999;
+  padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 500;
+  background: var(--surface); border: 1px solid var(--border-light);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  transform: translateY(80px); opacity: 0;
+  transition: all 300ms ease; pointer-events: none;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+#toast.success { border-color: rgba(74,222,128,0.4); color: var(--green); }
+#toast.error   { border-color: rgba(255,92,92,0.4);  color: var(--red); }
+
+/* ── SPINNER ──────────────────────────────────────────── */
+.spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── MOBILE SIDEBAR TOGGLE ────────────────────────────── */
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); transition: transform 300ms ease; }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .menu-toggle { display: flex !important; }
+}
+.menu-toggle { display: none; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); color: var(--muted); }
+.menu-toggle:hover { color: var(--text); border-color: rgba(138,43,255,0.4); }
+
+/* ── CREATE EVENT FORM ────────────────────────────────── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+.form-label { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.form-label .req { color: var(--red); }
+.form-input, .form-select, .form-textarea {
+  background: var(--surface-2); border: 1px solid rgba(138,43,255,0.2);
+  border-radius: var(--radius-sm); padding: 11px 13px;
+  font-family: var(--font-body); font-size: 13px; color: var(--text);
+  transition: border-color var(--fast), box-shadow var(--fast); width: 100%;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.form-input::placeholder, .form-textarea::placeholder { color: rgba(166,166,176,0.4); }
+.form-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A6A6B0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 34px; }
+.form-select option { background: var(--surface-2); }
+.form-textarea { resize: vertical; min-height: 100px; }
+.form-error { font-size: 11px; color: var(--red); display: none; margin-top: 2px; }
+.form-error.show { display: block; }
+.form-input.err, .form-select.err, .form-textarea.err { border-color: var(--red); }
+.toggle-row { display: flex; align-items: center; gap: 12px; }
+.toggle-label { font-size: 13px; color: var(--muted); }
+.toggle {
+  position: relative; width: 40px; height: 22px; flex-shrink: 0;
+}
+.toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+.toggle-track {
+  position: absolute; inset: 0; border-radius: 99px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  cursor: pointer; transition: background 200ms, border-color 200ms;
+}
+.toggle input:checked + .toggle-track { background: var(--accent); border-color: var(--accent); }
+.toggle-thumb {
+  position: absolute; top: 3px; left: 3px;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #fff; transition: transform 200ms; pointer-events: none;
+}
+.toggle input:checked ~ .toggle-thumb { transform: translateX(18px); }
+.btn-submit-event {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 13px 28px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-radius: var(--radius-md); font-size: 14px; font-weight: 700; color: #fff;
+  box-shadow: 0 6px 28px var(--accent-glow);
+  transition: transform 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+}
+.btn-submit-event:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 40px var(--accent-glow-strong); }
+.btn-submit-event:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.form-actions-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 4px; }
+.form-note-sm { font-size: 12px; color: var(--muted); }
+.form-divider { border: none; border-top: 1px solid var(--border-light); margin: 24px 0; }
+
+.card-body-padded { padding: 28px; }
+.options-stack { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+
+/* ── UTILITY ──────────────────────────────────────────── */
+.hidden { display: none !important; }
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.btn-sm-text { font-size: 11px; }
+</style>
+</head>
+<body>
+
+<!-- Access denied / loading screen -->
+<div id="access-screen">
+  <div class="access-card">
+    <div class="access-icon" id="access-icon">⏳</div>
+    <div class="access-title" id="access-title">Loading</div>
+    <p class="access-sub" id="access-sub">Checking your access…</p>
+  </div>
+</div>
+
+<!-- Main app (shown after auth check) -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">PE</div>
+      <div class="logo-text"><span>PASS</span><span>EVENTS</span></div>
+      <span class="sidebar-badge" id="role-badge">Admin</span>
+    </div>
+
+    <div class="sidebar-section-label">Main</div>
+    <div class="nav-item active" data-panel="overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Overview
+    </div>
+    <div class="nav-item" data-panel="events">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Events
+      <span class="nav-badge hidden" id="pending-badge">0</span>
+    </div>
+    <div class="nav-item" data-panel="registrations">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      Registrations
+    </div>
+    <div class="nav-item" data-panel="activity">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Activity
+    </div>
+
+    <div class="sidebar-section-label hidden" id="admin-section">Administration</div>
+    <div class="nav-item hidden" data-panel="create-event" id="nav-create-event">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Create Event
+    </div>
+    <div class="nav-item hidden" data-panel="users" id="nav-users">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Users &amp; Roles
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar-sm" id="sidebar-avatar">?</div>
+      <div class="user-info">
+        <div class="user-name-sm" id="sidebar-name">—</div>
+        <div class="user-role-sm" id="sidebar-role">—</div>
+      </div>
+      <button class="btn-signout-sm" id="btn-signout" title="Sign out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Toggle menu">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <span class="topbar-title" id="topbar-title">Overview</span>
+      </div>
+      <div class="topbar-right">
+        <span class="live-dot"></span>
+        <span class="topbar-time" id="topbar-time"></span>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+
+      <!-- ══ OVERVIEW PANEL ═══════════════════════════════ -->
+      <div class="panel active" id="panel-overview">
+        <div class="page-header">
+          <div class="page-title">Dashboard Overview</div>
+          <div class="page-sub">Real-time snapshot of PassEvents activity</div>
+        </div>
+
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card purple"><div class="stat-num" id="st-users">—</div><div class="stat-label">Total Members</div><div class="stat-icon">👥</div></div>
+          <div class="stat-card teal"><div class="stat-num" id="st-regs">—</div><div class="stat-label">Registrations</div><div class="stat-icon">🎟️</div></div>
+          <div class="stat-card amber"><div class="stat-num" id="st-pending">—</div><div class="stat-label">Events Pending</div><div class="stat-icon">⏳</div></div>
+          <div class="stat-card green"><div class="stat-num" id="st-approved">—</div><div class="stat-label">Events Approved</div><div class="stat-icon">✅</div></div>
+          <div class="stat-card red"><div class="stat-num" id="st-rejected">—</div><div class="stat-label">Events Rejected</div><div class="stat-icon">❌</div></div>
+        </div>
+
+        <div class="overview-grid">
+          <!-- Pending approvals quick list -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Pending Event Approvals</span>
+              <button type="button" class="filter-btn btn-sm-text" onclick="showPanel('events')">View All</button>
+            </div>
+            <div class="card-body table-wrap">
+              <table>
+                <thead><tr><th>Event</th><th>Submitted By</th><th>Date</th><th>Actions</th></tr></thead>
+                <tbody id="overview-pending-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Recent registrations -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Recent Registrations</span></div>
+            <div class="activity-list" id="recent-regs-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ EVENTS PANEL ══════════════════════════════════ -->
+      <div class="panel" id="panel-events">
+        <div class="page-header">
+          <div class="page-title">Event Management</div>
+          <div class="page-sub">Approve, reject, or feature submitted events</div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">All Events</span>
+            <div class="filters">
+              <button type="button" class="filter-btn active" data-ev-filter="all">All</button>
+              <button type="button" class="filter-btn" data-ev-filter="pending">Pending</button>
+              <button type="button" class="filter-btn" data-ev-filter="approved">Approved</button>
+              <button type="button" class="filter-btn" data-ev-filter="rejected">Rejected</button>
+            </div>
+          </div>
+          <div class="card-body table-wrap">
+            <table>
+              <thead><tr><th>Event</th><th>Category</th><th>Date</th><th>Venue</th><th>Submitted By</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="events-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ REGISTRATIONS PANEL ═══════════════════════════ -->
+      <div class="panel" id="panel-registrations">
+        <div class="page-header">
+          <div class="page-title">Registrations</div>
+          <div class="page-sub">All attendee registrations across events</div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">All Registrations</span>
+            <input type="search" class="search-input" id="reg-search" placeholder="Search by name or email…" />
+          </div>
+          <div class="card-body table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Event</th><th>How They Heard</th><th>Registered</th></tr></thead>
+              <tbody id="regs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ ACTIVITY PANEL ════════════════════════════════ -->
+      <div class="panel" id="panel-activity">
+        <div class="page-header">
+          <div class="page-title">Activity Log</div>
+          <div class="page-sub">Recent actions and events across the platform</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Live Activity</span></div>
+          <div class="activity-list" id="activity-list"></div>
+        </div>
+      </div>
+
+      <!-- ══ USERS PANEL (super_admin only) ════════════════ -->
+      <div class="panel" id="panel-users">
+        <div class="page-header">
+          <div class="page-title">Users &amp; Roles</div>
+          <div class="page-sub">Manage members and assign admin roles</div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">All Members</span>
+            <input type="search" class="search-input" id="user-search" placeholder="Search by name or email…" />
+          </div>
+          <div class="card-body table-wrap">
+            <table>
+              <thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Joined</th><th>Role</th><th>Change Role</th></tr></thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ CREATE EVENT PANEL (super_admin only) ═════════ -->
+      <div class="panel" id="panel-create-event">
+        <div class="page-header">
+          <div class="page-title">Create Event</div>
+          <div class="page-sub">New events are published immediately as approved</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Event Details</span></div>
+          <div class="card-body card-body-padded">
+            <div class="form-grid" id="create-event-form">
+
+              <div class="form-group full">
+                <label class="form-label" for="ev-title">Event Title <span class="req">*</span></label>
+                <input id="ev-title" class="form-input" type="text" placeholder="e.g. Ibadan Afterhours" />
+                <span class="form-error" id="err-ev-title">Required</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="ev-category">Category <span class="req">*</span></label>
+                <select id="ev-category" class="form-select">
+                  <option value="">— Select —</option>
+                  <option value="Electronic">Electronic</option>
+                  <option value="Afro">Afro</option>
+                  <option value="House">House</option>
+                  <option value="Festival">Festival</option>
+                  <option value="Live Music">Live Music</option>
+                  <option value="Other">Other</option>
+                </select>
+                <span class="form-error" id="err-ev-category">Required</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="ev-venue">Venue <span class="req">*</span></label>
+                <input id="ev-venue" class="form-input" type="text" placeholder="e.g. The Dome" />
+                <span class="form-error" id="err-ev-venue">Required</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="ev-date">Date <span class="req">*</span></label>
+                <input id="ev-date" class="form-input" type="date" />
+                <span class="form-error" id="err-ev-date">Required</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="ev-time">Start Time <span class="req">*</span></label>
+                <input id="ev-time" class="form-input" type="time" />
+                <span class="form-error" id="err-ev-time">Required</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="ev-city">City</label>
+                <input id="ev-city" class="form-input" type="text" placeholder="Ibadan" value="Ibadan" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="ev-price">Ticket Price (₦)</label>
+                <input id="ev-price" class="form-input" type="number" min="0" placeholder="0" />
+              </div>
+
+              <div class="form-group full">
+                <label class="form-label" for="ev-desc">Description <span class="req">*</span></label>
+                <textarea id="ev-desc" class="form-textarea" placeholder="Describe the event — lineup, vibe, what to expect…"></textarea>
+                <span class="form-error" id="err-ev-desc">Required</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Icon / Emoji</label>
+                <input id="ev-icon" class="form-input" type="text" placeholder="e.g. 🎛️" maxlength="4" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Options</label>
+                <div class="options-stack">
+                  <label class="toggle-row">
+                    <span class="toggle">
+                      <input type="checkbox" id="ev-free" />
+                      <span class="toggle-track"></span>
+                      <span class="toggle-thumb"></span>
+                    </span>
+                    <span class="toggle-label">Free entry</span>
+                  </label>
+                  <label class="toggle-row">
+                    <span class="toggle">
+                      <input type="checkbox" id="ev-featured" />
+                      <span class="toggle-track"></span>
+                      <span class="toggle-thumb"></span>
+                    </span>
+                    <span class="toggle-label">Mark as Featured</span>
+                  </label>
+                </div>
+              </div>
+
+            </div>
+
+            <hr class="form-divider" />
+            <div class="form-actions-row">
+              <button type="button" class="btn-submit-event" id="btn-create-event">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                Publish Event
+              </button>
+              <span class="form-note-sm">Event will be published and visible on the homepage immediately</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = 'https://gowuoivgnwbriqskcprk.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_ITDCyTIaCdzLU1AcnmRdAQ_HZiEzGWe';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ── Roles ─────────────────────────────────────────────
+const ROLES = { super_admin: 'Super Admin', admin: 'Admin', user: 'User' };
+const ADMIN_ROLES = ['super_admin', 'admin'];
+
+let currentUser = null;
+let currentProfile = null;
+let allEvents = [];
+let allRegs = [];
+let allUsers = [];
+let evFilter = 'all';
+
+// ── Helpers ───────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.className = '', 3000);
+}
+
+function timeAgo(isoStr) {
+  if (!isoStr) return '—';
+  const diff = Date.now() - new Date(isoStr).getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 1)  return 'just now';
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  return new Date(isoStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+
+function fmtDate(isoStr) {
+  if (!isoStr) return '—';
+  return new Date(isoStr).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function esc(str) {
+  return String(str || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ── Clock ─────────────────────────────────────────────
+function updateClock() {
+  document.getElementById('topbar-time').textContent =
+    new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ── Sidebar navigation ────────────────────────────────
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`panel-${name}`).classList.add('active');
+  const navEl = document.querySelector(`[data-panel="${name}"]`);
+  if (navEl) navEl.classList.add('active');
+  const titles = { overview: 'Overview', events: 'Event Management', registrations: 'Registrations', activity: 'Activity Log', users: 'Users & Roles', 'create-event': 'Create Event' };
+  document.getElementById('topbar-title').textContent = titles[name] || name;
+  // close mobile sidebar
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+document.querySelectorAll('.nav-item[data-panel]').forEach(el => {
+  el.addEventListener('click', () => showPanel(el.dataset.panel));
+});
+
+document.getElementById('menu-toggle').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+});
+
+// ── Auth + role guard ─────────────────────────────────
+async function init() {
+  const { data: { session } } = await sb.auth.getSession();
+
+  if (!session) {
+    showAccessDenied('🔒', 'Sign In Required', 'You must be signed in to access the admin area.');
+    return;
+  }
+
+  const { data: profile } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
+
+  if (!profile || !ADMIN_ROLES.includes(profile.role)) {
+    showAccessDenied('🚫', 'Access Denied', 'You do not have permission to access this area. Contact a Super Admin to request access.');
+    return;
+  }
+
+  currentUser = session.user;
+  currentProfile = profile;
+
+  // Show admin nav for super_admin
+  if (profile.role === 'super_admin') {
+    document.getElementById('admin-section').classList.remove('hidden');
+    document.getElementById('nav-create-event').classList.remove('hidden');
+    document.getElementById('nav-users').classList.remove('hidden');
+    document.getElementById('role-badge').textContent = 'Super Admin';
+  }
+
+  // Populate sidebar user info
+  document.getElementById('sidebar-avatar').textContent = profile.avatar_initial || profile.first_name.charAt(0).toUpperCase();
+  document.getElementById('sidebar-name').textContent = `${profile.first_name} ${profile.last_name}`;
+  document.getElementById('sidebar-role').textContent = ROLES[profile.role] || profile.role;
+
+  // Show app
+  document.getElementById('access-screen').style.display = 'none';
+  document.getElementById('app').classList.add('show');
+
+  // Load all data
+  await loadAll();
+}
+
+function showAccessDenied(icon, title, sub) {
+  document.getElementById('access-icon').textContent = icon;
+  document.getElementById('access-title').textContent = title;
+  document.getElementById('access-sub').textContent = sub;
+  document.getElementById('access-screen').innerHTML += `<div style="margin-top:8px;"><a href="passevents_homepage.html" class="btn-back">← Back to Site</a></div>`;
+}
+
+// ── Load all data ─────────────────────────────────────
+async function loadAll() {
+  const [evRes, regRes, userRes] = await Promise.all([
+    sb.from('events').select('*').order('created_at', { ascending: false }),
+    sb.from('registrations').select('*').order('created_at', { ascending: false }),
+    sb.from('profiles').select('*').order('created_at', { ascending: false })
+  ]);
+
+  allEvents = evRes.data  || [];
+  allRegs   = regRes.data || [];
+  allUsers  = userRes.data || [];
+
+  renderStats();
+  renderOverviewPending();
+  renderRecentRegs();
+  renderActivity();
+  renderEventsTable();
+  renderRegsTable();
+  renderUsersTable();
+  updatePendingBadge();
+}
+
+// ── Stats ─────────────────────────────────────────────
+function renderStats() {
+  document.getElementById('st-users').textContent    = allUsers.length;
+  document.getElementById('st-regs').textContent     = allRegs.length;
+  document.getElementById('st-pending').textContent  = allEvents.filter(e => e.status === 'pending').length;
+  document.getElementById('st-approved').textContent = allEvents.filter(e => e.status === 'approved').length;
+  document.getElementById('st-rejected').textContent = allEvents.filter(e => e.status === 'rejected').length;
+}
+
+function updatePendingBadge() {
+  const n = allEvents.filter(e => e.status === 'pending').length;
+  const el = document.getElementById('pending-badge');
+  el.textContent = n;
+  el.classList.toggle('hidden', n === 0);
+}
+
+// ── Overview pending table ─────────────────────────────
+function renderOverviewPending() {
+  const pending = allEvents.filter(e => e.status === 'pending').slice(0, 5);
+  const tb = document.getElementById('overview-pending-tbody');
+  if (!pending.length) {
+    tb.innerHTML = `<tr class="empty-row"><td colspan="4"><span>🎉</span>No events waiting for approval</td></tr>`;
+    return;
+  }
+  tb.innerHTML = pending.map(ev => `
+    <tr>
+      <td><strong>${esc(ev.title)}</strong></td>
+      <td class="td-muted">${esc(ev.submitted_by_email || '—')}</td>
+      <td class="td-muted">${esc(ev.date || '—')}</td>
+      <td>
+        <div class="actions-cell">
+          <button type="button" class="btn-approve" onclick="updateEventStatus('${ev.id}','approved')">✓ Approve</button>
+          <button type="button" class="btn-reject"  onclick="updateEventStatus('${ev.id}','rejected')">✕ Reject</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ── Recent registrations ───────────────────────────────
+function renderRecentRegs() {
+  const recent = allRegs.slice(0, 8);
+  const el = document.getElementById('recent-regs-list');
+  if (!recent.length) {
+    el.innerHTML = `<div style="padding:32px 22px;text-align:center;color:var(--muted);font-size:13px;">No registrations yet</div>`;
+    return;
+  }
+  el.innerHTML = recent.map(r => `
+    <div class="activity-item">
+      <div class="activity-dot dot-teal"></div>
+      <div class="activity-text">
+        <strong>${esc(r.first_name)} ${esc(r.last_name)}</strong> registered for <strong>${esc(r.event_title)}</strong>
+      </div>
+      <div class="activity-time">${timeAgo(r.created_at)}</div>
+    </div>`).join('');
+}
+
+// ── Activity feed ──────────────────────────────────────
+function renderActivity() {
+  // Merge events + registrations into a timeline
+  const items = [
+    ...allEvents.map(e => ({
+      time: e.created_at,
+      dot: e.status === 'approved' ? 'dot-green' : e.status === 'rejected' ? 'dot-red' : 'dot-amber',
+      text: e.status === 'approved'
+        ? `Event <strong>${esc(e.title)}</strong> was <strong>approved</strong>`
+        : e.status === 'rejected'
+        ? `Event <strong>${esc(e.title)}</strong> was <strong>rejected</strong>`
+        : `New event submitted: <strong>${esc(e.title)}</strong>`
+    })),
+    ...allRegs.map(r => ({
+      time: r.created_at,
+      dot: 'dot-teal',
+      text: `<strong>${esc(r.first_name)} ${esc(r.last_name)}</strong> registered for <strong>${esc(r.event_title)}</strong>`
+    })),
+    ...allUsers.map(u => ({
+      time: u.created_at,
+      dot: 'dot-purple',
+      text: `New member joined: <strong>${esc(u.first_name)} ${esc(u.last_name)}</strong>`
+    }))
+  ].sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 30);
+
+  const el = document.getElementById('activity-list');
+  if (!items.length) {
+    el.innerHTML = `<div style="padding:40px;text-align:center;color:var(--muted);">No activity yet</div>`;
+    return;
+  }
+  el.innerHTML = items.map(i => `
+    <div class="activity-item">
+      <div class="activity-dot ${i.dot}"></div>
+      <div class="activity-text">${i.text}</div>
+      <div class="activity-time">${timeAgo(i.time)}</div>
+    </div>`).join('');
+}
+
+// ── Events table ───────────────────────────────────────
+function renderEventsTable(filter) {
+  if (filter !== undefined) evFilter = filter;
+  const filtered = evFilter === 'all' ? allEvents : allEvents.filter(e => e.status === evFilter);
+  const tb = document.getElementById('events-tbody');
+
+  if (!filtered.length) {
+    tb.innerHTML = `<tr class="empty-row"><td colspan="7"><span>📭</span>No events found</td></tr>`;
+    return;
+  }
+
+  tb.innerHTML = filtered.map(ev => {
+    const isSuperAdmin = currentProfile?.role === 'super_admin';
+    const canAct = ev.status === 'pending' || isSuperAdmin;
+    return `
+    <tr>
+      <td><strong>${esc(ev.title)}</strong></td>
+      <td class="td-muted">${esc(ev.category || '—')}</td>
+      <td class="td-muted">${esc(ev.date || '—')}</td>
+      <td class="td-muted">${esc(ev.venue || '—')}</td>
+      <td class="td-muted">${esc(ev.submitted_by_email || '—')}</td>
+      <td><span class="badge badge-${ev.status || 'pending'}">${ev.status || 'pending'}</span></td>
+      <td>
+        <div class="actions-cell">
+          ${ev.status !== 'approved' ? `<button type="button" class="btn-approve" onclick="updateEventStatus('${ev.id}','approved')">✓ Approve</button>` : ''}
+          ${ev.status !== 'rejected' ? `<button type="button" class="btn-reject"  onclick="updateEventStatus('${ev.id}','rejected')">✕ Reject</button>` : ''}
+          ${isSuperAdmin && ev.status === 'approved' ? `<button type="button" class="btn-feature" onclick="toggleFeatured('${ev.id}',${!ev.featured})">${ev.featured ? '★ Unfeature' : '☆ Feature'}</button>` : ''}
+        </div>
+      </td>
+    </tr>`}).join('');
+}
+
+// Filter buttons for events
+document.querySelectorAll('[data-ev-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-ev-filter]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderEventsTable(btn.dataset.evFilter);
+  });
+});
+
+// ── Update event status ────────────────────────────────
+async function updateEventStatus(id, status) {
+  const { error } = await sb.from('events').update({ status, reviewed_by: currentUser.id, reviewed_at: new Date().toISOString() }).eq('id', id);
+  if (error) { toast('Failed to update event', 'error'); return; }
+  const ev = allEvents.find(e => e.id === id);
+  if (ev) ev.status = status;
+  renderStats();
+  renderOverviewPending();
+  renderEventsTable();
+  renderActivity();
+  updatePendingBadge();
+  toast(`Event ${status}!`, 'success');
+}
+
+// ── Toggle featured ────────────────────────────────────
+async function toggleFeatured(id, val) {
+  const { error } = await sb.from('events').update({ featured: val }).eq('id', id);
+  if (error) { toast('Failed to update', 'error'); return; }
+  const ev = allEvents.find(e => e.id === id);
+  if (ev) ev.featured = val;
+  renderEventsTable();
+  toast(val ? 'Event featured!' : 'Removed from featured', 'success');
+}
+
+// ── Registrations table ────────────────────────────────
+function renderRegsTable(query) {
+  const q = (query ?? document.getElementById('reg-search').value).toLowerCase();
+  const filtered = allRegs.filter(r =>
+    !q || `${r.first_name} ${r.last_name} ${r.email}`.toLowerCase().includes(q)
+  );
+  const tb = document.getElementById('regs-tbody');
+  if (!filtered.length) {
+    tb.innerHTML = `<tr class="empty-row"><td colspan="6"><span>🎟️</span>No registrations found</td></tr>`;
+    return;
+  }
+  tb.innerHTML = filtered.map(r => `
+    <tr>
+      <td><strong>${esc(r.first_name)} ${esc(r.last_name)}</strong></td>
+      <td class="td-muted">${esc(r.email)}</td>
+      <td class="td-muted">${esc(r.phone || '—')}</td>
+      <td>${esc(r.event_title)}</td>
+      <td class="td-muted">${r.heard_from ? esc(r.heard_from.join(', ')) : '—'}</td>
+      <td class="td-muted">${fmtDate(r.created_at)}</td>
+    </tr>`).join('');
+}
+
+document.getElementById('reg-search').addEventListener('input', e => renderRegsTable(e.target.value));
+
+// ── Users table ────────────────────────────────────────
+function renderUsersTable(query) {
+  const q = (query ?? document.getElementById('user-search').value).toLowerCase();
+  const filtered = allUsers.filter(u =>
+    !q || `${u.first_name} ${u.last_name} ${u.email}`.toLowerCase().includes(q)
+  );
+  const tb = document.getElementById('users-tbody');
+  if (!filtered.length) {
+    tb.innerHTML = `<tr class="empty-row"><td colspan="6"><span>👥</span>No users found</td></tr>`;
+    return;
+  }
+  tb.innerHTML = filtered.map(u => {
+    const isSelf = u.id === currentUser?.id;
+    const roleLabel = ROLES[u.role] || 'User';
+    const badgeCls = u.role === 'super_admin' ? 'badge-super' : u.role === 'admin' ? 'badge-admin' : 'badge-user';
+    return `
+    <tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:11px;font-weight:700;color:#fff;flex-shrink:0;">${esc(u.avatar_initial || (u.first_name||'?').charAt(0).toUpperCase())}</div>
+          <div><div style="font-weight:600;">${esc(u.first_name)} ${esc(u.last_name)}</div>${isSelf ? '<div style="font-size:10px;color:var(--teal);">You</div>' : ''}</div>
+        </div>
+      </td>
+      <td class="td-muted">${esc(u.email)}</td>
+      <td class="td-muted">${esc(u.phone || '—')}</td>
+      <td class="td-muted">${fmtDate(u.created_at)}</td>
+      <td><span class="badge ${badgeCls}">${roleLabel}</span></td>
+      <td>
+        ${isSelf ? '<span class="td-muted" style="font-size:11px;">Cannot change own role</span>' : `
+        <select class="role-select" onchange="changeRole('${u.id}',this.value)" ${u.role === 'super_admin' && currentProfile.role !== 'super_admin' ? 'disabled' : ''}>
+          <option value="user"        ${(u.role||'user') === 'user'        ? 'selected' : ''}>User</option>
+          <option value="admin"       ${u.role === 'admin'       ? 'selected' : ''}>Admin</option>
+          <option value="super_admin" ${u.role === 'super_admin' ? 'selected' : ''}>Super Admin</option>
+        </select>`}
+      </td>
+    </tr>`}).join('');
+}
+
+document.getElementById('user-search').addEventListener('input', e => renderUsersTable(e.target.value));
+
+// ── Change role ────────────────────────────────────────
+async function changeRole(userId, newRole) {
+  if (userId === currentUser?.id) { toast('Cannot change your own role', 'error'); return; }
+  const { error } = await sb.from('profiles').update({ role: newRole }).eq('id', userId);
+  if (error) { toast('Failed to update role', 'error'); return; }
+  const u = allUsers.find(x => x.id === userId);
+  if (u) u.role = newRole;
+  renderUsersTable();
+  toast(`Role updated to ${ROLES[newRole]}`, 'success');
+}
+
+// ── Create Event ──────────────────────────────────────
+document.getElementById('btn-create-event').addEventListener('click', async () => {
+  const title    = document.getElementById('ev-title').value.trim();
+  const category = document.getElementById('ev-category').value;
+  const venue    = document.getElementById('ev-venue').value.trim();
+  const date     = document.getElementById('ev-date').value;
+  const time     = document.getElementById('ev-time').value;
+  const city     = document.getElementById('ev-city').value.trim() || 'Ibadan';
+  const price    = parseInt(document.getElementById('ev-price').value) || 0;
+  const desc     = document.getElementById('ev-desc').value.trim();
+  const icon     = document.getElementById('ev-icon').value.trim() || '🎵';
+  const free     = document.getElementById('ev-free').checked;
+  const featured = document.getElementById('ev-featured').checked;
+
+  // Validate
+  let hasErr = false;
+  [['ev-title','err-ev-title',!title],['ev-category','err-ev-category',!category],
+   ['ev-venue','err-ev-venue',!venue],['ev-date','err-ev-date',!date],
+   ['ev-time','err-ev-time',!time],['ev-desc','err-ev-desc',!desc]
+  ].forEach(([fid, eid, bad]) => {
+    document.getElementById(fid).classList.toggle('err', bad);
+    document.getElementById(eid).classList.toggle('show', bad);
+    if (bad) hasErr = true;
+  });
+  if (hasErr) return;
+
+  const btn = document.getElementById('btn-create-event');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Publishing…';
+
+  // Format date for display e.g. "Saturday, 10 April 2026"
+  const dateObj = new Date(date + 'T00:00:00');
+  const dateDisplay = dateObj.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  const { error } = await sb.from('events').insert({
+    title,
+    category,
+    venue,
+    date: dateDisplay,
+    time,
+    city,
+    price: free ? 0 : price,
+    free,
+    featured,
+    description: desc,
+    icon,
+    status: 'approved',
+    submitted_by: currentUser.id,
+    submitted_by_email: currentUser.email,
+    reviewed_by: currentUser.id,
+    reviewed_at: new Date().toISOString()
+  });
+
+  btn.disabled = false;
+  btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg> Publish Event';
+
+  if (error) { toast('Failed to create event: ' + error.message, 'error'); return; }
+
+  // Reset form
+  ['ev-title','ev-venue','ev-desc','ev-icon','ev-price'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('ev-category').value = '';
+  document.getElementById('ev-date').value = '';
+  document.getElementById('ev-time').value = '';
+  document.getElementById('ev-city').value = 'Ibadan';
+  document.getElementById('ev-free').checked = false;
+  document.getElementById('ev-featured').checked = false;
+
+  toast('Event published successfully!', 'success');
+  await loadAll();
+  showPanel('events');
+});
+
+// ── Sign out ───────────────────────────────────────────
+document.getElementById('btn-signout').addEventListener('click', async () => {
+  await sb.auth.signOut();
+  window.location.href = 'passevents_homepage.html';
+});
+
+// ── Boot ───────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>

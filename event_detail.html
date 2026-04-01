@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Event Detail — PassEvents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #07070B;
+  --surface: #0F1216;
+  --surface-2: #13171D;
+  --accent: #8A2BFF;
+  --accent-2: #6F1BFF;
+  --accent-glow: rgba(138,43,255,0.18);
+  --accent-glow-strong: rgba(138,43,255,0.35);
+  --text: #E6E6E6;
+  --muted: #A6A6B0;
+  --border: rgba(138,43,255,0.15);
+  --nav-h: 72px;
+  --pad: 24px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --fast: 150ms ease;
+  --font-head: 'Orbitron', sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.6; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; border: none; background: none; font: inherit; }
+img { display: block; max-width: 100%; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 99px; }
+:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-glow-strong); border-radius: 4px; }
+
+/* NAV */
+.top-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--nav-h);
+  background: rgba(15,18,22,0.65);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner { max-width: 1200px; margin: 0 auto; height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--pad); }
+.logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-head); font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
+.logo-mark { width: 36px; height: 36px; background: linear-gradient(135deg, #50E3C2, #1E3A5F); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-size: 11px; font-weight: 900; color: #fff; }
+.logo-text { display: flex; flex-direction: column; line-height: 1; }
+.logo-text span:first-child { font-size: 13px; color: #50E3C2; letter-spacing: 0.15em; }
+.logo-text span:last-child { font-size: 9px; color: var(--muted); letter-spacing: 0.2em; font-weight: 400; }
+.back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; color: var(--muted); background: rgba(138,43,255,0.06); transition: all var(--fast); }
+.back-btn:hover { border-color: rgba(138,43,255,0.4); color: var(--text); }
+
+/* PAGE */
+.page { max-width: 1200px; margin: 0 auto; padding: calc(var(--nav-h) + 48px) var(--pad) 80px; }
+
+/* HERO BAND */
+.event-hero {
+  border-radius: 16px; overflow: hidden;
+  background: var(--surface);
+  border: 1px solid rgba(255,255,255,0.05);
+  margin-bottom: 40px;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+}
+@media (max-width: 768px) { .event-hero { grid-template-columns: 1fr; } }
+
+.event-hero-img {
+  height: 280px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 72px;
+}
+.event-hero-body { padding: 36px; display: flex; flex-direction: column; gap: 16px; }
+.ev-category { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(138,43,255,0.3); background: rgba(138,43,255,0.08); font-size: 12px; font-weight: 600; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; width: fit-content; }
+.ev-title { font-family: var(--font-head); font-size: clamp(22px, 3vw, 36px); font-weight: 700; line-height: 1.1; }
+.ev-meta-row { display: flex; flex-wrap: wrap; gap: 20px; }
+.ev-meta-item { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--muted); }
+.ev-meta-item svg { width: 15px; height: 15px; opacity: 0.6; flex-shrink: 0; }
+.ev-meta-item strong { color: var(--text); font-weight: 500; }
+.featured-badge { display: inline-flex; padding: 3px 10px; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); font-size: 10px; font-weight: 700; color: #fff; letter-spacing: 0.06em; text-transform: uppercase; width: fit-content; }
+
+/* BODY GRID */
+.detail-grid { display: grid; grid-template-columns: 1fr 340px; gap: 28px; align-items: start; }
+@media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+
+.detail-card { background: var(--surface); border: 1px solid rgba(255,255,255,0.05); border-radius: var(--radius-md); padding: 28px; }
+.detail-card + .detail-card { margin-top: 20px; }
+.detail-section-title { font-family: var(--font-head); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+.ev-description { font-size: 15px; color: var(--muted); line-height: 1.7; }
+
+/* LINEUP */
+.lineup-list { display: flex; flex-direction: column; gap: 12px; }
+.lineup-item { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: var(--radius-sm); background: var(--surface-2); }
+.lineup-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.lineup-name { font-size: 14px; font-weight: 600; color: var(--text); }
+.lineup-role { font-size: 12px; color: var(--muted); }
+.lineup-time { margin-left: auto; font-size: 12px; color: var(--muted); font-family: var(--font-head); }
+
+/* SIDEBAR */
+.price-card { background: var(--surface); border: 1px solid rgba(138,43,255,0.2); border-radius: var(--radius-md); padding: 28px; position: sticky; top: calc(var(--nav-h) + 20px); }
+.price-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.price-big { font-family: var(--font-head); font-size: 34px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.price-big.free { color: #50E3C2; font-size: 28px; }
+.price-sub { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+.qty-row { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+.qty-label { font-size: 13px; color: var(--muted); }
+.qty-ctrl { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.qty-btn { width: 32px; height: 32px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 18px; display: flex; align-items: center; justify-content: center; transition: all var(--fast); }
+.qty-btn:hover { border-color: rgba(138,43,255,0.4); background: rgba(138,43,255,0.1); }
+.qty-val { font-family: var(--font-head); font-size: 16px; font-weight: 700; min-width: 24px; text-align: center; }
+.total-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-top: 1px solid var(--border); margin-bottom: 20px; }
+.total-label { font-size: 13px; color: var(--muted); }
+.total-val { font-family: var(--font-head); font-size: 17px; font-weight: 700; color: var(--text); }
+.btn-primary { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 16px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 12px; font-size: 15px; font-weight: 600; color: #fff; letter-spacing: 0.02em; box-shadow: 0 8px 40px var(--accent-glow); transition: transform 150ms ease, box-shadow 150ms ease; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 60px var(--accent-glow-strong); }
+.secure-note { text-align: center; font-size: 11px; color: var(--muted); margin-top: 12px; }
+
+/* CARD BACKGROUNDS */
+.card-img-1 { background: linear-gradient(135deg, #1a0533, #0d1a2e); }
+.card-img-2 { background: linear-gradient(135deg, #0d2b1a, #1a2b0a); }
+.card-img-3 { background: linear-gradient(135deg, #2a0a2e, #1a0d2a); }
+.card-img-4 { background: linear-gradient(135deg, #1a1000, #2b1a00); }
+
+.not-found { text-align: center; padding: 80px 20px; }
+.not-found h2 { font-family: var(--font-head); font-size: 24px; margin-bottom: 12px; }
+.not-found p { color: var(--muted); margin-bottom: 24px; }
+
+/* ATTEND COUNT */
+.attend-count { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 20px; justify-content: center; }
+.attend-count strong { color: var(--text); font-family: var(--font-head); font-size: 15px; }
+
+/* ATTENDED STATE */
+.btn-attended {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 16px;
+  background: rgba(80,227,194,0.12);
+  border: 1px solid rgba(80,227,194,0.4);
+  border-radius: 12px; font-size: 15px; font-weight: 600;
+  color: #50E3C2; letter-spacing: 0.02em; cursor: default;
+}
+
+/* AUTH MODAL OVERLAY */
+.auth-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(7,7,11,0.75);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  align-items: center; justify-content: center; padding: 20px;
+}
+.auth-overlay.show { display: flex; }
+.auth-modal {
+  background: var(--surface); border: 1px solid rgba(138,43,255,0.2);
+  border-radius: 20px; padding: 36px; max-width: 380px; width: 100%;
+  text-align: center; box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+}
+.auth-modal-icon { font-size: 40px; margin-bottom: 14px; }
+.auth-modal-title { font-family: var(--font-head); font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.auth-modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; line-height: 1.6; }
+.auth-modal-btns { display: flex; flex-direction: column; gap: 12px; }
+.btn-modal-primary {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px; background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-radius: 10px; font-size: 14px; font-weight: 600; color: #fff;
+  box-shadow: 0 6px 24px var(--accent-glow); transition: transform 150ms ease;
+}
+.btn-modal-primary:hover { transform: translateY(-1px); }
+.btn-modal-ghost {
+  display: flex; align-items: center; justify-content: center;
+  padding: 14px; border: 1px solid var(--border); border-radius: 10px;
+  font-size: 14px; font-weight: 500; color: var(--muted);
+  transition: border-color var(--fast), color var(--fast);
+}
+.btn-modal-ghost:hover { border-color: rgba(138,43,255,0.4); color: var(--text); }
+.btn-modal-close {
+  margin-top: 16px; font-size: 12px; color: var(--muted);
+  background: none; border: none; cursor: pointer;
+}
+.btn-modal-close:hover { color: var(--text); }
+
+.spinner { width: 18px; height: 18px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header class="top-nav" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a class="logo" href="passevents_homepage.html" aria-label="PassEvents home">
+      <div class="logo-mark">PE</div>
+      <div class="logo-text">
+        <span>PASS</span>
+        <span>EVENTS</span>
+      </div>
+    </a>
+    <a href="passevents_homepage.html#events" class="back-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Back to Events
+    </a>
+  </div>
+</header>
+
+<main class="page" id="detail-root">
+  <div class="not-found" id="not-found" hidden>
+    <h2>Event Not Found</h2>
+    <p>This event may have been removed or the link is incorrect.</p>
+    <a href="passevents_homepage.html#events" class="back-btn">← Back to Events</a>
+  </div>
+</main>
+
+<!-- Auth prompt modal (shown when not logged in) -->
+<div class="auth-overlay" id="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="auth-modal">
+    <div class="auth-modal-icon">🎶</div>
+    <div class="auth-modal-title" id="modal-title">Sign in to register</div>
+    <p class="auth-modal-sub">You need an account to mark your interest in this event. It's free and takes 30 seconds.</p>
+    <div class="auth-modal-btns">
+      <a id="modal-signin-btn" href="join_us.html" class="btn-modal-primary">Sign In</a>
+      <a id="modal-signup-btn" href="join_us.html" class="btn-modal-ghost">Create an Account</a>
+    </div>
+    <button type="button" class="btn-modal-close" id="modal-close">Cancel</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+const EVENTS = [
+  { id: 1, title: 'Ibadan Afterhours', category: 'Electronic', date: 'Saturday, 10 April 2026', time: '23:00', venue: 'The Dome', city: 'Ibadan', desc: "Late-night DJ sets bringing Ibadan's best electronic producers and crowd energy to The Dome. Expect back-to-back sets from Nigeria's finest selectors until sunrise.", price: 2500, free: false, featured: true, imgClass: 'card-img-1', icon: '🎛️', lineup: [ { name: 'DJ Phantom', role: 'Headliner', time: '01:00', emoji: '🎧' }, { name: 'Kemi B2B Rugged', role: 'B2B Set', time: '23:30', emoji: '🎶' }, { name: 'Femi Select', role: 'Opening', time: '22:00', emoji: '🎵' } ] },
+  { id: 2, title: 'Lagelu Live Fest', category: 'Festival', date: 'Saturday, 2 May 2026', time: '15:00', venue: 'Lagelu Park', city: 'Ibadan', desc: 'A vibrant day festival featuring top afrobeat acts and local stars across multiple stages at Lagelu Park. Food, art, and music from 3pm till midnight.', price: 5000, free: false, featured: false, imgClass: 'card-img-2', icon: '🎪', lineup: [ { name: 'Rave Ibadan', role: 'Headliner', time: '20:00', emoji: '🎤' }, { name: 'The Ibadan Collective', role: 'Live Band', time: '18:00', emoji: '🥁' }, { name: 'Dami Fox', role: 'Artist', time: '16:00', emoji: '🎸' } ] },
+  { id: 3, title: 'Rooftop Neon Nights', category: 'House', date: 'Monday, 21 April 2026', time: '20:00', venue: 'Skyline Rooftop', city: 'Ibadan', desc: 'An intimate rooftop party with house music, neon visuals and panoramic skyline views of Ibadan. Limited capacity — book early.', price: 3500, free: false, featured: false, imgClass: 'card-img-3', icon: '✨', lineup: [ { name: 'Neon Ade', role: 'DJ', time: '22:00', emoji: '🎛️' }, { name: 'Solaris', role: 'Live Synths', time: '21:00', emoji: '🎹' }, { name: 'DJ Presh', role: 'Warm-up', time: '20:00', emoji: '🎵' } ] },
+  { id: 4, title: 'AfroWave Showcase', category: 'Afro', date: 'Thursday, 30 April 2026', time: '19:00', venue: 'The Underground', city: 'Ibadan', desc: "A showcase of rising Afro-fusion artists and experimental sounds pushing Ibadan's music scene forward. Expect surprises.", price: 2000, free: false, featured: false, imgClass: 'card-img-4', icon: '🌊', lineup: [ { name: 'Tunde Waves', role: 'Headliner', time: '21:30', emoji: '🎤' }, { name: 'Afro Collective', role: 'Group Set', time: '20:00', emoji: '🎶' }, { name: 'Lara B', role: 'Opening Act', time: '19:00', emoji: '🎵' } ] },
+  { id: 5, title: 'Bass Cathedral', category: 'Electronic', date: 'Friday, 8 May 2026', time: '22:00', venue: 'Club Onyx', city: 'Ibadan', desc: 'A deep bass experience curated for the underground scene. Expect sub-heavy sets and immersive lighting. Free entry — donations welcome at the door.', price: 0, free: true, featured: false, imgClass: 'card-img-1', icon: '🔊', lineup: [ { name: 'SubZero', role: 'Bass DJ', time: '00:00', emoji: '🎧' }, { name: 'Low End Theory', role: 'B2B', time: '22:30', emoji: '🎛️' } ] },
+  { id: 6, title: 'Naija Vibes Night', category: 'Afro', date: 'Saturday, 16 May 2026', time: '20:00', venue: 'Ventura Hall', city: 'Ibadan', desc: 'Celebrating Nigerian sound — from Afrobeats to Highlife — with live bands and top DJs on one stage.', price: 4000, free: false, featured: false, imgClass: 'card-img-4', icon: '🇳🇬', lineup: [ { name: 'The Naija Band', role: 'Live Band', time: '22:00', emoji: '🎸' }, { name: 'DJ Highlife', role: 'DJ', time: '20:30', emoji: '🎧' } ] }
+];
+
+const params = new URLSearchParams(window.location.search);
+const id = parseInt(params.get('id'), 10);
+const ev = EVENTS.find(e => e.id === id);
+
+if (!ev) {
+  document.getElementById('not-found').hidden = false;
+} else {
+  document.title = `${ev.title} — PassEvents`;
+
+  function lineupHTML() {
+    return ev.lineup.map(l => `
+      <div class="lineup-item">
+        <div class="lineup-avatar">${l.emoji}</div>
+        <div><div class="lineup-name">${l.name}</div><div class="lineup-role">${l.role}</div></div>
+        <div class="lineup-time">${l.time}</div>
+      </div>`).join('');
+  }
+
+  document.getElementById('detail-root').innerHTML = `
+    <div class="event-hero">
+      <div class="event-hero-img ${ev.imgClass}">${ev.icon}</div>
+      <div class="event-hero-body">
+        ${ev.featured ? '<div class="featured-badge">Featured</div>' : ''}
+        <div class="ev-category">${ev.category}</div>
+        <h1 class="ev-title">${ev.title}</h1>
+        <div class="ev-meta-row">
+          <div class="ev-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <strong>${ev.date}</strong>
+          </div>
+          <div class="ev-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <strong>${ev.time}</strong>
+          </div>
+          <div class="ev-meta-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <strong>${ev.venue}</strong>, ${ev.city}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div>
+        <div class="detail-card">
+          <div class="detail-section-title">About this Event</div>
+          <p class="ev-description">${ev.desc}</p>
+        </div>
+        <div class="detail-card">
+          <div class="detail-section-title">Lineup</div>
+          <div class="lineup-list">${lineupHTML()}</div>
+        </div>
+      </div>
+
+      <div class="price-card">
+        <div style="font-size:36px;text-align:center;margin-bottom:16px;">${ev.icon}</div>
+        <p style="font-size:14px;color:var(--muted);text-align:center;line-height:1.6;margin-bottom:16px;">
+          Interested in attending <strong style="color:var(--text);">${ev.title}</strong>? Register your interest below.
+        </p>
+        <div class="attend-count" id="attend-count">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          <span id="count-num">—</span> interested
+        </div>
+        <button type="button" id="attend-btn" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+          I Want to Attend
+        </button>
+        <p class="secure-note" id="attend-note" style="margin-top:12px;">Sign in to register</p>
+      </div>
+    </div>
+  `;
+}
+</script>
+
+<script>
+(async () => {
+  if (!ev) return;
+
+  const { createClient } = window.supabase;
+  const sb = createClient(
+    'https://gowuoivgnwbriqskcprk.supabase.co',
+    'sb_publishable_ITDCyTIaCdzLU1AcnmRdAQ_HZiEzGWe'
+  );
+
+  const btn   = document.getElementById('attend-btn');
+  const note  = document.getElementById('attend-note');
+  const countEl = document.getElementById('count-num');
+
+  // ── Load attendee count ──────────────────────────────────
+  async function loadCount() {
+    const { count } = await sb
+      .from('registrations')
+      .select('id', { count: 'exact', head: true })
+      .eq('event_id', ev.id);
+    countEl.textContent = count ?? 0;
+  }
+  loadCount();
+
+  // ── Check session ────────────────────────────────────────
+  const { data: { session } } = await sb.auth.getSession();
+
+  if (session) {
+    // Check if already registered
+    const { data: existing } = await sb
+      .from('registrations')
+      .select('id')
+      .eq('event_id', ev.id)
+      .eq('email', session.user.email)
+      .maybeSingle();
+
+    if (existing) {
+      markAttended();
+      return;
+    }
+
+    note.textContent = 'Free to register · No spam';
+
+    btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div>';
+
+      const { data: profile } = await sb
+        .from('profiles')
+        .select('first_name, last_name')
+        .eq('id', session.user.id)
+        .single();
+
+      const { error } = await sb.from('registrations').insert({
+        event_id:    ev.id,
+        event_title: ev.title,
+        first_name:  profile?.first_name || '',
+        last_name:   profile?.last_name  || '',
+        email:       session.user.email,
+        phone:       '',
+      });
+
+      if (error) {
+        btn.disabled = false;
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg> I Want to Attend';
+        note.textContent = 'Something went wrong. Try again.';
+        note.style.color = '#FF5C5C';
+        return;
+      }
+
+      markAttended();
+      loadCount();
+    });
+
+  } else {
+    // Not logged in — button opens modal
+    note.textContent = 'Sign in to register';
+
+    btn.addEventListener('click', () => {
+      const overlay = document.getElementById('auth-overlay');
+      // Store event id in modal links so user comes back after login
+      document.getElementById('modal-signin-btn').href = `join_us.html?redirect=event_detail.html%3Fid%3D${ev.id}`;
+      document.getElementById('modal-signup-btn').href = `join_us.html?redirect=event_detail.html%3Fid%3D${ev.id}`;
+      overlay.classList.add('show');
+    });
+
+    document.getElementById('modal-close').addEventListener('click', () => {
+      document.getElementById('auth-overlay').classList.remove('show');
+    });
+    document.getElementById('auth-overlay').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) e.currentTarget.classList.remove('show');
+    });
+  }
+
+  function markAttended() {
+    btn.outerHTML = `<div class="btn-attended">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+      You're on the list!
+    </div>`;
+    note.textContent = 'You have registered for this event';
+    note.style.color = '#50E3C2';
+  }
+})();
+</script>
+</body>
+</html>

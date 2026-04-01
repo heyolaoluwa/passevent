@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Checkout — PassEvents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #07070B;
+  --surface: #0F1216;
+  --surface-2: #13171D;
+  --accent: #8A2BFF;
+  --accent-2: #6F1BFF;
+  --accent-glow: rgba(138,43,255,0.18);
+  --accent-glow-strong: rgba(138,43,255,0.35);
+  --text: #E6E6E6;
+  --muted: #A6A6B0;
+  --border: rgba(138,43,255,0.15);
+  --border-input: rgba(138,43,255,0.25);
+  --nav-h: 72px;
+  --pad: 24px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --fast: 150ms ease;
+  --font-head: 'Orbitron', sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --success: #50E3C2;
+  --error: #FF5C5C;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 16px; line-height: 1.6; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+button { cursor: pointer; border: none; background: none; font: inherit; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 99px; }
+:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-glow-strong); border-radius: 4px; }
+
+/* NAV */
+.top-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--nav-h);
+  background: rgba(15,18,22,0.65);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner { max-width: 1200px; margin: 0 auto; height: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--pad); }
+.logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-head); font-size: 15px; font-weight: 700; letter-spacing: 0.1em; }
+.logo-mark { width: 36px; height: 36px; background: linear-gradient(135deg, #50E3C2, #1E3A5F); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-size: 11px; font-weight: 900; color: #fff; }
+.logo-text { display: flex; flex-direction: column; line-height: 1; }
+.logo-text span:first-child { font-size: 13px; color: #50E3C2; letter-spacing: 0.15em; }
+.logo-text span:last-child { font-size: 9px; color: var(--muted); letter-spacing: 0.2em; font-weight: 400; }
+.back-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; color: var(--muted); background: rgba(138,43,255,0.06); transition: all var(--fast); }
+.back-btn:hover { border-color: rgba(138,43,255,0.4); color: var(--text); }
+
+/* PAGE */
+.page { max-width: 960px; margin: 0 auto; padding: calc(var(--nav-h) + 48px) var(--pad) 80px; }
+.page-title { font-family: var(--font-head); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 28px; }
+
+/* STEPS */
+.steps { display: flex; align-items: center; gap: 0; margin-bottom: 36px; }
+.step { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.step.active { color: var(--text); }
+.step.done { color: var(--success); }
+.step-num { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+.step.done .step-num { background: var(--success); border-color: var(--success); color: #000; }
+.step.active .step-num { background: var(--accent); border-color: var(--accent); color: #fff; }
+.step-divider { flex: 1; height: 1px; background: var(--border); margin: 0 10px; max-width: 60px; }
+
+/* GRID */
+.checkout-grid { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
+@media (max-width: 780px) { .checkout-grid { grid-template-columns: 1fr; } }
+
+/* FORM CARD */
+.form-card { background: var(--surface); border: 1px solid rgba(255,255,255,0.05); border-radius: var(--radius-md); padding: 28px; }
+.form-card + .form-card { margin-top: 20px; }
+.form-section-title { font-family: var(--font-head); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+.form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.form-label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+.form-input {
+  background: var(--surface-2);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-family: var(--font-body); font-size: 14px; color: var(--text);
+  transition: border-color var(--fast), box-shadow var(--fast);
+  width: 100%;
+}
+.form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+.form-input::placeholder { color: rgba(166,166,176,0.5); }
+.form-input.error { border-color: var(--error); }
+.field-error { font-size: 11px; color: var(--error); display: none; }
+.field-error.show { display: block; }
+
+/* PAYMENT METHODS */
+.payment-methods { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.payment-option { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; transition: border-color var(--fast), background var(--fast); }
+.payment-option:hover { border-color: rgba(138,43,255,0.3); }
+.payment-option.selected { border-color: var(--accent); background: rgba(138,43,255,0.06); }
+.payment-option input[type="radio"] { accent-color: var(--accent); width: 16px; height: 16px; flex-shrink: 0; }
+.payment-icon { font-size: 20px; }
+.payment-name { font-size: 14px; font-weight: 600; color: var(--text); }
+.payment-sub { font-size: 12px; color: var(--muted); }
+.card-fields { display: none; margin-top: 16px; }
+.card-fields.show { display: block; }
+
+/* ORDER SUMMARY */
+.summary-card { background: var(--surface); border: 1px solid rgba(138,43,255,0.15); border-radius: var(--radius-md); padding: 24px; position: sticky; top: calc(var(--nav-h) + 20px); }
+.summary-title { font-family: var(--font-head); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 18px; }
+.summary-event { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.summary-icon { width: 48px; height: 48px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.summary-ev-name { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.3; }
+.summary-ev-meta { font-size: 12px; color: var(--muted); }
+.summary-lines { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.summary-line { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.summary-line.total { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--text); }
+.summary-line.total span:last-child { color: var(--accent); }
+.btn-primary { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 16px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 12px; font-size: 15px; font-weight: 600; color: #fff; letter-spacing: 0.02em; box-shadow: 0 8px 40px var(--accent-glow); transition: transform 150ms ease, box-shadow 150ms ease, opacity 150ms ease; }
+.btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 60px var(--accent-glow-strong); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.secure-note { text-align: center; font-size: 11px; color: var(--muted); margin-top: 10px; }
+
+/* SUCCESS SCREEN */
+.success-screen { display: none; text-align: center; padding: 60px 20px; }
+.success-screen.show { display: block; }
+.success-icon { font-size: 72px; margin-bottom: 24px; }
+.success-title { font-family: var(--font-head); font-size: 24px; font-weight: 700; color: var(--success); margin-bottom: 12px; }
+.success-sub { color: var(--muted); font-size: 15px; max-width: 420px; margin: 0 auto 32px; line-height: 1.6; }
+.ticket-ref { display: inline-block; font-family: var(--font-head); font-size: 13px; letter-spacing: 0.15em; padding: 10px 20px; border: 1px solid rgba(80,227,194,0.4); border-radius: 99px; color: var(--success); margin-bottom: 32px; }
+.success-actions { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }
+.btn-ghost { display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border: 1px solid var(--border); border-radius: 12px; font-size: 14px; font-weight: 500; color: var(--muted); transition: border-color var(--fast), color var(--fast); }
+.btn-ghost:hover { border-color: rgba(138,43,255,0.35); color: var(--text); }
+
+/* CARD IMAGE BG */
+.card-img-1 { background: linear-gradient(135deg, #1a0533, #0d1a2e); }
+.card-img-2 { background: linear-gradient(135deg, #0d2b1a, #1a2b0a); }
+.card-img-3 { background: linear-gradient(135deg, #2a0a2e, #1a0d2a); }
+.card-img-4 { background: linear-gradient(135deg, #1a1000, #2b1a00); }
+
+.not-found { text-align: center; padding: 80px 20px; }
+.not-found h2 { font-family: var(--font-head); font-size: 24px; margin-bottom: 12px; }
+.not-found p { color: var(--muted); margin-bottom: 24px; }
+
+/* LOADING SPINNER */
+.spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── PAYMENT INFO BOXES ───────────────────────────────── */
+.payment-info-box { background: var(--surface-2); border-radius: var(--radius-sm); padding: 16px; font-size: 13px; color: var(--muted); line-height: 1.8; }
+.payment-info-box strong { color: var(--text); }
+
+/* ── FORM STEP 2 ACTIONS ──────────────────────────────── */
+.step2-actions { display: flex; gap: 12px; margin-top: 8px; }
+.btn-ghost-back { flex: 0 0 auto; padding: 14px 20px; }
+
+/* ── SUCCESS CTA ──────────────────────────────────────── */
+.btn-primary-inline { width: auto; padding: 14px 28px; }
+</style>
+</head>
+<body>
+
+<header class="top-nav" role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a class="logo" href="passevents_homepage.html" aria-label="PassEvents home">
+      <div class="logo-mark">PE</div>
+      <div class="logo-text">
+        <span>PASS</span>
+        <span>EVENTS</span>
+      </div>
+    </a>
+    <a href="#" id="back-link" class="back-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Event Details
+    </a>
+  </div>
+</header>
+
+<main class="page">
+  <div id="not-found" class="not-found" hidden>
+    <h2>Event Not Found</h2>
+    <p>This event may have been removed or the link is incorrect.</p>
+    <a href="passevents_homepage.html#events" class="back-btn">← Back to Events</a>
+  </div>
+
+  <div id="checkout-root" hidden>
+    <div class="page-title">Checkout</div>
+
+    <div class="steps">
+      <div class="step active" id="step-1">
+        <div class="step-num">1</div>
+        <span>Details</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step" id="step-2">
+        <div class="step-num">2</div>
+        <span>Payment</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step" id="step-3">
+        <div class="step-num">3</div>
+        <span>Confirm</span>
+      </div>
+    </div>
+
+    <div class="checkout-grid" id="checkout-grid">
+      <!-- LEFT: form -->
+      <div>
+        <!-- Step 1: Personal details -->
+        <div class="form-card" id="form-step-1">
+          <div class="form-section-title">Your Details</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="first-name">First Name</label>
+              <input id="first-name" class="form-input" type="text" placeholder="e.g. Ade" autocomplete="given-name" />
+              <span class="field-error" id="err-first-name">Please enter your first name</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="last-name">Last Name</label>
+              <input id="last-name" class="form-input" type="text" placeholder="e.g. Balogun" autocomplete="family-name" />
+              <span class="field-error" id="err-last-name">Please enter your last name</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="email">Email Address</label>
+            <input id="email" class="form-input" type="email" placeholder="you@example.com" autocomplete="email" />
+            <span class="field-error" id="err-email">Please enter a valid email</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone Number</label>
+            <input id="phone" class="form-input" type="tel" placeholder="+234 801 234 5678" autocomplete="tel" />
+            <span class="field-error" id="err-phone">Please enter your phone number</span>
+          </div>
+          <button class="btn-primary" id="next-to-payment" type="button">
+            Continue to Payment
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- Step 2: Payment -->
+        <div class="form-card" id="form-step-2" hidden>
+          <div class="form-section-title">Payment Method</div>
+          <div class="payment-methods">
+            <label class="payment-option selected" id="opt-card">
+              <input type="radio" name="payment" value="card" checked />
+              <span class="payment-icon">💳</span>
+              <div>
+                <div class="payment-name">Debit / Credit Card</div>
+                <div class="payment-sub">Visa, Mastercard, Verve</div>
+              </div>
+            </label>
+            <label class="payment-option" id="opt-transfer">
+              <input type="radio" name="payment" value="transfer" />
+              <span class="payment-icon">🏦</span>
+              <div>
+                <div class="payment-name">Bank Transfer</div>
+                <div class="payment-sub">Direct bank payment</div>
+              </div>
+            </label>
+            <label class="payment-option" id="opt-ussd">
+              <input type="radio" name="payment" value="ussd" />
+              <span class="payment-icon">📱</span>
+              <div>
+                <div class="payment-name">USSD</div>
+                <div class="payment-sub">Pay via *737#, *919# etc.</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- Card fields -->
+          <div class="card-fields show" id="card-fields">
+            <div class="form-group">
+              <label class="form-label" for="card-num">Card Number</label>
+              <input id="card-num" class="form-input" type="text" placeholder="1234 5678 9012 3456" maxlength="19" inputmode="numeric" />
+              <span class="field-error" id="err-card-num">Please enter a valid card number</span>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="card-exp">Expiry</label>
+                <input id="card-exp" class="form-input" type="text" placeholder="MM/YY" maxlength="5" />
+                <span class="field-error" id="err-card-exp">Invalid expiry</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="card-cvv">CVV</label>
+                <input id="card-cvv" class="form-input" type="text" placeholder="123" maxlength="4" inputmode="numeric" />
+                <span class="field-error" id="err-card-cvv">Invalid CVV</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="card-name">Name on Card</label>
+              <input id="card-name" class="form-input" type="text" placeholder="As printed on your card" autocomplete="cc-name" />
+              <span class="field-error" id="err-card-name">Please enter cardholder name</span>
+            </div>
+          </div>
+
+          <!-- Transfer fields -->
+          <div class="card-fields" id="transfer-fields">
+            <div class="payment-info-box">
+              Transfer your payment to:<br/>
+              <strong>Bank: GTBank</strong><br/>
+              <strong>Account: 0123456789</strong><br/>
+              <strong>Name: PassEvents Nigeria Ltd</strong><br/>
+              Use your email as the transfer narration.
+            </div>
+          </div>
+
+          <!-- USSD fields -->
+          <div class="card-fields" id="ussd-fields">
+            <div class="payment-info-box">
+              Dial the code for your bank:<br/>
+              <strong>GTBank: *737#</strong><br/>
+              <strong>Access Bank: *901#</strong><br/>
+              <strong>Zenith Bank: *966#</strong><br/>
+              Follow the on-screen prompts to complete payment.
+            </div>
+          </div>
+
+          <div class="step2-actions">
+            <button class="btn-ghost btn-ghost-back" id="back-to-details" type="button">← Back</button>
+            <button class="btn-primary" id="place-order" type="button">
+              <span id="pay-label">Pay Now</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: order summary -->
+      <div class="summary-card">
+        <div class="summary-title">Order Summary</div>
+        <div class="summary-event">
+          <div class="summary-icon" id="sum-icon"></div>
+          <div>
+            <div class="summary-ev-name" id="sum-name"></div>
+            <div class="summary-ev-meta" id="sum-meta"></div>
+          </div>
+        </div>
+        <div class="summary-lines" id="sum-lines"></div>
+        <p class="secure-note">🔒 256-bit SSL encryption</p>
+      </div>
+    </div>
+
+    <!-- Success screen -->
+    <div class="success-screen" id="success-screen">
+      <div class="success-icon">🎉</div>
+      <div class="success-title">You're going!</div>
+      <p class="success-sub">Your ticket has been confirmed. Check your email for the booking details and QR code.</p>
+      <div class="ticket-ref" id="ticket-ref"></div>
+      <div class="success-actions">
+        <a href="passevents_homepage.html#events" class="btn-primary btn-primary-inline">Browse More Events</a>
+        <button class="btn-ghost" onclick="window.print()">Download Ticket</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const EVENTS = [
+  { id: 1, title: 'Ibadan Afterhours', date: 'Sat, Apr 10', time: '23:00', venue: 'The Dome', price: 2500, free: false, imgClass: 'card-img-1', icon: '🎛️' },
+  { id: 2, title: 'Lagelu Live Fest', date: 'Sat, May 2', time: '15:00', venue: 'Lagelu Park', price: 5000, free: false, imgClass: 'card-img-2', icon: '🎪' },
+  { id: 3, title: 'Rooftop Neon Nights', date: 'Mon, Apr 21', time: '20:00', venue: 'Skyline Rooftop', price: 3500, free: false, imgClass: 'card-img-3', icon: '✨' },
+  { id: 4, title: 'AfroWave Showcase', date: 'Thu, Apr 30', time: '19:00', venue: 'The Underground', price: 2000, free: false, imgClass: 'card-img-4', icon: '🌊' },
+  { id: 5, title: 'Bass Cathedral', date: 'Fri, May 8', time: '22:00', venue: 'Club Onyx', price: 0, free: true, imgClass: 'card-img-1', icon: '🔊' },
+  { id: 6, title: 'Naija Vibes Night', date: 'Sat, May 16', time: '20:00', venue: 'Ventura Hall', price: 4000, free: false, imgClass: 'card-img-4', icon: '🇳🇬' }
+];
+
+const params = new URLSearchParams(window.location.search);
+const id = parseInt(params.get('id'), 10);
+const qty = Math.max(1, Math.min(10, parseInt(params.get('qty'), 10) || 1));
+const ev = EVENTS.find(e => e.id === id);
+
+document.getElementById('back-link').href = `event_detail.html?id=${id}`;
+
+if (!ev) {
+  document.getElementById('not-found').hidden = false;
+} else {
+  document.title = `Checkout — ${ev.title} — PassEvents`;
+  document.getElementById('checkout-root').hidden = false;
+
+  // Populate summary
+  const icon = document.getElementById('sum-icon');
+  icon.className = 'summary-icon ' + ev.imgClass;
+  icon.textContent = ev.icon;
+  document.getElementById('sum-name').textContent = ev.title;
+  document.getElementById('sum-meta').textContent = `${ev.date} · ${ev.time} · ${ev.venue}`;
+
+  const serviceFee = ev.free ? 0 : Math.round(ev.price * qty * 0.05);
+  const total = ev.free ? 0 : ev.price * qty + serviceFee;
+  const linesEl = document.getElementById('sum-lines');
+  if (ev.free) {
+    linesEl.innerHTML = `
+      <div class="summary-line"><span>Ticket (×${qty})</span><span>Free</span></div>
+      <div class="summary-line total"><span>Total</span><span>₦0</span></div>`;
+  } else {
+    linesEl.innerHTML = `
+      <div class="summary-line"><span>Ticket × ${qty}</span><span>₦${(ev.price * qty).toLocaleString()}</span></div>
+      <div class="summary-line"><span>Service fee (5%)</span><span>₦${serviceFee.toLocaleString()}</span></div>
+      <div class="summary-line total"><span>Total</span><span>₦${total.toLocaleString()}</span></div>`;
+  }
+
+  // Update pay button label
+  document.getElementById('pay-label').textContent = ev.free ? 'Confirm Registration' : `Pay ₦${total.toLocaleString()}`;
+
+  // ── Step navigation ──────────────────────────────────────
+  let currentStep = 1;
+
+  function setStep(n) {
+    currentStep = n;
+    [1, 2].forEach(s => {
+      document.getElementById(`form-step-${s}`).hidden = s !== n;
+    });
+    [1, 2, 3].forEach(s => {
+      const el = document.getElementById(`step-${s}`);
+      el.classList.remove('active', 'done');
+      if (s < n) el.classList.add('done');
+      else if (s === n) el.classList.add('active');
+    });
+  }
+
+  // ── Validation helpers ───────────────────────────────────
+  function setError(inputId, errId, show) {
+    document.getElementById(inputId).classList.toggle('error', show);
+    document.getElementById(errId).classList.toggle('show', show);
+    return show;
+  }
+
+  function validateStep1() {
+    let ok = true;
+    const fn = document.getElementById('first-name').value.trim();
+    const ln = document.getElementById('last-name').value.trim();
+    const em = document.getElementById('email').value.trim();
+    const ph = document.getElementById('phone').value.trim();
+    if (!fn) ok = setError('first-name', 'err-first-name', true) && false; else setError('first-name', 'err-first-name', false);
+    if (!ln) ok = setError('last-name', 'err-last-name', true) && false; else setError('last-name', 'err-last-name', false);
+    if (!em || !em.includes('@')) ok = setError('email', 'err-email', true) && false; else setError('email', 'err-email', false);
+    if (!ph) ok = setError('phone', 'err-phone', true) && false; else setError('phone', 'err-phone', false);
+    return !setError('first-name','err-first-name',!fn) & !setError('last-name','err-last-name',!ln) & !setError('email','err-email',!em||!em.includes('@')) & !setError('phone','err-phone',!ph);
+  }
+
+  function validateStep2() {
+    const method = document.querySelector('input[name="payment"]:checked').value;
+    if (method !== 'card') return true;
+    const num = document.getElementById('card-num').value.replace(/\s/g,'');
+    const exp = document.getElementById('card-exp').value;
+    const cvv = document.getElementById('card-cvv').value;
+    const name = document.getElementById('card-name').value.trim();
+    const n1 = setError('card-num','err-card-num', num.length < 16);
+    const n2 = setError('card-exp','err-card-exp', !/^\d{2}\/\d{2}$/.test(exp));
+    const n3 = setError('card-cvv','err-card-cvv', cvv.length < 3);
+    const n4 = setError('card-name','err-card-name', !name);
+    return !n1 && !n2 && !n3 && !n4;
+  }
+
+  document.getElementById('next-to-payment').addEventListener('click', () => {
+    if (validateStep1()) setStep(2);
+  });
+  document.getElementById('back-to-details').addEventListener('click', () => setStep(1));
+
+  // ── Payment method switching ─────────────────────────────
+  document.querySelectorAll('input[name="payment"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+      radio.closest('.payment-option').classList.add('selected');
+      document.getElementById('card-fields').classList.toggle('show', radio.value === 'card');
+      document.getElementById('transfer-fields').classList.toggle('show', radio.value === 'transfer');
+      document.getElementById('ussd-fields').classList.toggle('show', radio.value === 'ussd');
+    });
+  });
+
+  // ── Card number formatting ───────────────────────────────
+  document.getElementById('card-num').addEventListener('input', (e) => {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 16);
+    e.target.value = v.replace(/(.{4})/g, '$1 ').trim();
+  });
+  document.getElementById('card-exp').addEventListener('input', (e) => {
+    let v = e.target.value.replace(/\D/g, '').slice(0, 4);
+    if (v.length >= 3) v = v.slice(0,2) + '/' + v.slice(2);
+    e.target.value = v;
+  });
+
+  // ── Place order ──────────────────────────────────────────
+  document.getElementById('place-order').addEventListener('click', () => {
+    if (!validateStep2()) return;
+    const btn = document.getElementById('place-order');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div>';
+
+    setTimeout(() => {
+      // Mark step 3 done
+      document.getElementById('step-2').classList.remove('active');
+      document.getElementById('step-2').classList.add('done');
+      document.getElementById('step-3').classList.add('active');
+      document.getElementById('checkout-grid').style.display = 'none';
+      const ref = 'PE-' + Math.random().toString(36).substring(2,8).toUpperCase();
+      document.getElementById('ticket-ref').textContent = `Booking Ref: ${ref}`;
+      document.getElementById('success-screen').classList.add('show');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
