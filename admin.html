@@ -783,7 +783,7 @@ function showAccessDenied(icon, title, sub) {
   document.getElementById('access-icon').textContent = icon;
   document.getElementById('access-title').textContent = title;
   document.getElementById('access-sub').textContent = sub;
-  document.getElementById('access-screen').innerHTML += `<div style="margin-top:8px;"><a href="passevents_homepage.html" class="btn-back">← Back to Site</a></div>`;
+  document.getElementById('access-screen').innerHTML += `<div style="margin-top:8px;"><a href="index.html" class="btn-back">← Back to Site</a></div>`;
 }
 
 // ── Load all data ─────────────────────────────────────
@@ -1117,7 +1117,7 @@ document.getElementById('btn-create-event').addEventListener('click', async () =
 // ── Sign out ───────────────────────────────────────────
 document.getElementById('btn-signout').addEventListener('click', async () => {
   await sb.auth.signOut();
-  window.location.href = 'passevents_homepage.html';
+  window.location.href = 'index.html';
 });
 
 // ── Boot ───────────────────────────────────────────────

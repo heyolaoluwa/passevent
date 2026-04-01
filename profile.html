@@ -177,12 +177,12 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
 <!-- NAV -->
 <header class="top-nav" role="navigation" aria-label="Main navigation">
   <div class="nav-inner">
-    <a class="logo" href="passevents_homepage.html">
+    <a class="logo" href="index.html">
       <div class="logo-mark">PE</div>
       <div class="logo-text"><span>PASS</span><span>EVENTS</span></div>
     </a>
     <div class="nav-right">
-      <a href="passevents_homepage.html#events" class="btn-events">
+      <a href="index.html#events" class="btn-events">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
         Events
       </a>
@@ -292,7 +292,7 @@ function renderPage(user, profile, regs) {
             <div class="empty-state">
               <div class="empty-state-icon">🎟️</div>
               <div class="empty-state-text">You haven't registered for any events yet.</div>
-              <a href="passevents_homepage.html#events" class="btn-browse">Browse Events</a>
+              <a href="index.html#events" class="btn-browse">Browse Events</a>
             </div>` : `
             <div class="reg-list">
               ${regs.map(r => {
@@ -370,7 +370,7 @@ function renderPage(user, profile, regs) {
 // ── Sign out ──────────────────────────────────────────────
 document.getElementById('btn-signout').addEventListener('click', async () => {
   await sb.auth.signOut();
-  window.location.href = 'passevents_homepage.html';
+  window.location.href = 'index.html';
 });
 
 init();
